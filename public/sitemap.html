@@ -7,199 +7,71 @@
   <meta name="description" content="HTML sitemap for ajithlalr.vercel.app — every page and section of Ajith Lal R's portfolio." />
   <link rel="canonical" href="https://ajithlalr.vercel.app/sitemap.html" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#C8334A" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f7f5ff" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <style>
-    :root {
-      --canvas: #C8334A;
-      --canvas-hi: #DC4A5C;
-      --canvas-lo: #6B1521;
-      --ink: #1F2849;
-      --bone: #FFF3E6;
-      --neon: #FFE600;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(120% 80% at 50% 0%, var(--canvas-hi) 0%, var(--canvas) 50%, var(--canvas-lo) 120%);
-      background-attachment: fixed;
-      color: var(--ink);
-      min-height: 100vh;
-      padding: 48px 24px;
+      margin: 0;
+      background: #f7f5ff;
+      color: #15123b;
+      font: 500 18px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    .tag {
-      display: inline-block;
-      background: var(--ink);
-      color: var(--bone);
-      padding: 6px 12px;
-      font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-    h1 {
-      font-family: "Archivo Black", Impact, sans-serif;
-      font-weight: 900;
-      font-size: clamp(48px, 8vw, 88px);
-      line-height: 0.9;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      color: var(--bone);
-      margin: 0 0 12px;
-    }
-    .lede {
-      color: var(--bone);
-      max-width: 620px;
-      font-size: 16px;
-      line-height: 1.5;
-      opacity: 0.92;
-      margin: 0 0 32px;
-    }
-    section {
-      background: var(--bone);
-      border: 3px solid var(--ink);
-      box-shadow: 8px 8px 0 var(--ink);
-      padding: 24px 28px;
-      margin-bottom: 28px;
-    }
-    section h2 {
-      font-family: "Archivo Black", Impact, sans-serif;
-      text-transform: uppercase;
-      letter-spacing: -0.02em;
-      font-size: 28px;
-      margin: 0 0 6px;
-      color: var(--ink);
-    }
-    section p.sub {
-      margin: 0 0 16px;
-      font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.7;
-    }
+    header { padding: 72px 0 56px; background: #ff9bd2; }
+    footer { padding: 32px 0; background: #ffb800; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    h1 { color: #2b3bff; font-size: clamp(52px, 11vw, 120px); font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; margin: 0 0 16px; }
+    h2 { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 48px 0 12px; padding-top: 12px; border-top: 3px solid; }
+    p { margin: 0; }
     ul { list-style: none; padding: 0; margin: 0; }
-    li {
-      border-top: 1.5px solid var(--ink);
-      padding: 12px 0;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    li:first-child { border-top: none; padding-top: 0; }
-    a {
-      color: var(--ink);
-      font-weight: 700;
-      text-decoration: none;
-      border-bottom: 2px solid transparent;
-      transition: border-color 120ms ease;
-    }
-    a:hover, a:focus-visible { border-bottom-color: var(--canvas); outline: none; }
-    .meta {
-      font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.6;
-    }
-    footer {
-      margin-top: 36px;
-      color: var(--bone);
-      font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.85;
-      text-align: center;
-    }
-    footer a { color: var(--neon); border-bottom-color: transparent; }
-    footer a:hover { border-bottom-color: var(--neon); }
+    li { padding: 8px 0; }
+    li span { display: block; }
+    /* for anyone who gets the words without the layout */
+    .h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    a { color: inherit; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+    a:hover { text-decoration-thickness: 4px; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    main { padding-bottom: 72px !important; }
   </style>
 </head>
 <body>
+  <header>
+    <div class="wrap">
+      <h1>Sitemap</h1>
+      <p>Every page and file on ajithlalr.vercel.app.</p>
+    </div>
+  </header>
   <main class="wrap">
-    <span class="tag">// sitemap</span>
-    <h1>Site Map.</h1>
-    <p class="lede">Every page, anchor, and asset on ajithlalr.vercel.app. Made for humans first, crawlers second.</p>
-
-    <section>
-      <h2>Home</h2>
-      <p class="sub">Primary entry point</p>
-      <ul>
-        <li><a href="/">/</a><span class="meta">Hero · landing</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Profile</h2>
-      <p class="sub">About · stats · certifications · education</p>
-      <ul>
-        <li><a href="/#about">/#about</a><span class="meta">Bio &amp; competencies</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Stack &amp; Skills</h2>
-      <p class="sub">Frameworks, platforms, practices</p>
-      <ul>
-        <li><a href="/#skills">/#skills</a><span class="meta">Frontend · CMS · Tooling</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Path</h2>
-      <p class="sub">Career timeline from 2016 to now</p>
-      <ul>
-        <li><a href="/#experience">/#experience</a><span class="meta">PwC India → CodeAfterBuild</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Work</h2>
-      <p class="sub">Selected projects &amp; case studies</p>
-      <ul>
-        <li><a href="/#projects">/#projects</a><span class="meta">E-commerce · Enterprise · Mobile · Marketing</span></li>
-        <li><a href="/work/westside-mobile-app">/work/westside-mobile-app</a><span class="meta">Case study · React Native · Shopify</span></li>
-        <li><a href="/work/starquik-quick-commerce-app">/work/starquik-quick-commerce-app</a><span class="meta">Case study · React Native · Quick commerce</span></li>
-        <li><a href="/work/gkb-opticals-ecommerce">/work/gkb-opticals-ecommerce</a><span class="meta">Case study · Next.js · Magento</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>FAQ</h2>
-      <p class="sub">Straight answers</p>
-      <ul>
-        <li><a href="/#faq">/#faq</a><span class="meta">Role · Stack · Brands · Availability</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Holler</h2>
-      <p class="sub">Get in touch</p>
-      <ul>
-        <li><a href="/#contact">/#contact</a><span class="meta">Email · LinkedIn · GitHub</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Assets &amp; Machine-Readable</h2>
-      <p class="sub">Resume and crawler entry points</p>
-      <ul>
-        <li><a href="/resume.pdf">/resume.pdf</a><span class="meta">Latest CV</span></li>
-        <li><a href="/sitemap.xml">/sitemap.xml</a><span class="meta">XML sitemap</span></li>
-        <li><a href="/robots.txt">/robots.txt</a><span class="meta">Crawler rules</span></li>
-        <li><a href="/manifest.json">/manifest.json</a><span class="meta">Web app manifest</span></li>
-      </ul>
-    </section>
-
-    <footer>
-      © Ajith Lal R · <a href="/">ajithlalr.vercel.app</a>
-    </footer>
+    <h2>Home</h2>
+    <ul>
+      <li><a href="/">Ajith Lal R</a><span class="h">:</span> <span>Home page</span></li>
+    </ul>
+    <h2>On the home page</h2>
+    <ul>
+      <li><a href="/#projects">Projects</a><span class="h">:</span> <span>All 13 projects, with a line on each</span></li>
+      <li><a href="/#experience">Career</a><span class="h">:</span> <span>Career from 2016 to now</span></li>
+      <li><a href="/#skills">Skills</a><span class="h">:</span> <span>Leadership, frontend, mobile, CMS and tooling, certifications and education</span></li>
+      <li><a href="/#faq">Common questions</a><span class="h">:</span> <span>Role, stack, brands and availability</span></li>
+      <li><a href="/#contact">Contact</a><span class="h">:</span> <span>Email, phone, LinkedIn and GitHub</span></li>
+    </ul>
+    <h2>Case studies</h2>
+    <ul>
+      <li><a href="/work/westside-mobile-app">Westside Mobile App</a><span class="h">:</span> <span>React Native and Shopify</span></li>
+      <li><a href="/work/starquik-quick-commerce-app">Starquik Quick-Commerce App</a><span class="h">:</span> <span>React Native</span></li>
+      <li><a href="/work/gkb-opticals-ecommerce">GKB Opticals E-commerce</a><span class="h">:</span> <span>Next.js and Magento</span></li>
+    </ul>
+    <h2>Files</h2>
+    <ul>
+      <li><a href="/resume.pdf">Résumé</a><span class="h">:</span> <span>PDF</span></li>
+      <li><a href="/sitemap.xml">XML sitemap</a><span class="h">:</span> <span>For search engines</span></li>
+      <li><a href="/robots.txt">Crawler rules</a><span class="h">:</span> <span>robots.txt</span></li>
+      <li><a href="/llms.txt">Summary for AI assistants</a><span class="h">:</span> <span>llms.txt</span></li>
+      <li><a href="/ajith-lal-r.vcf">Contact card</a><span class="h">:</span> <span>vCard</span></li>
+      <li><a href="/manifest.json">Web app manifest</a><span class="h">:</span> <span>manifest.json</span></li>
+    </ul>
   </main>
+  <footer>
+    <div class="wrap"><a href="/">Back to the home page</a></div>
+  </footer>
 </body>
 </html>

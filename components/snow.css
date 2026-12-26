@@ -1,0 +1,29 @@
+/* Snow at Christmas (see Snow.tsx). Each flake only changes its transform, which the browser moves without laying
+   the page out again. A flake is white with a soft dark edge, so it shows on the white parts of a page too. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.snow i {
+  position: absolute;
+  top: -14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px rgba(21, 18, 59, 0.35);
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+@keyframes snow-fall {
+  to {
+    transform: translate3d(var(--drift), calc(100vh + 28px), 0);
+  }
+}
+@media print {
+  .snow {
+    display: none;
+  }
+}

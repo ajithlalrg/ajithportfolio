@@ -1,0 +1,1435 @@
+/* The model-kit design. A small reset first; everything after it is scoped to .mk. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A link to a section glides there. Not while the page is still arriving, though (an address that names a section
+   opens at that section at once), and not when the browser puts the page back where it was after Back. The page's
+   code sets the mark once the page is up and lifts it at each step through the history: see KitScene. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.mk[data-glide]) {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+img,
+canvas {
+  display: block;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.mk {
+  --tomato: #ff4a2e;
+  --cobalt: #2b3bff;
+  --sun: #ffb800;
+  --green: #00b67a;
+  --pink: #ff9bd2;
+  --ink: #15123b;
+  --white: #f7f5ff;
+  --pad: clamp(1rem, 2.6vw, 2.75rem);
+  --bar: 3rem;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+html:has(.mk) {
+  background: #f7f5ff;
+  scroll-padding-top: 0;
+}
+.mk :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.mk ::selection {
+  background: var(--ink);
+  color: #fff;
+}
+/* A finger moving sideways on a model turns it, so only up-and-down strokes (and two-finger zoom) are the browser's there. */
+.mk[data-live] .spot {
+  touch-action: pan-y pinch-zoom;
+}
+/* (Safari stops calling a list a list once its markers are gone, so each one says role="list" in the page.) */
+.mk ol,
+.mk ul {
+  list-style: none;
+}
+
+/* Layers: names sit under the plastic (0), the plastic floats over the page (2), details sit above it (3). */
+.mk-canvas {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: 2;
+  pointer-events: none;
+}
+.mk-canvas canvas {
+  display: block;
+}
+/* Each section carries its own picture of the plastic, so the browser scrolls page and plastic as one piece. In a
+   pinned part the picture lies under that part's words and over its background. */
+.mk-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+[data-pin] > .mk-view {
+  z-index: -1;
+}
+.mk-shelf,
+.mk-skills {
+  position: relative;
+}
+.mk-skip {
+  position: fixed;
+  z-index: 9;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  translate: 0 -200%;
+}
+.mk-skip:focus {
+  translate: 0;
+}
+
+.mk-bar {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--bar);
+  background: var(--white);
+}
+.mk-bar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vw, 2.25rem);
+  height: 100%;
+  padding-inline: var(--pad);
+  font-weight: 600;
+}
+.mk-bar a {
+  padding-block: 0.5rem;
+}
+.mk-bar a:hover,
+.mk-link:hover,
+.mk-mail:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
+.mk-bar-name {
+  margin-right: auto;
+  font-weight: 700;
+}
+/* On a narrow phone the four links that are left still share one line. */
+@media (max-width: 22rem) {
+  .mk-bar nav {
+    gap: 0.7rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 18.75rem) {
+  .mk-bar nav {
+    gap: 0.5rem;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* ── Type ── */
+.mk-say,
+.mk-title,
+.mk-name,
+.mk-open h1 {
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+.mk-say {
+  font-size: clamp(2.25rem, 5vw, 5rem);
+  font-stretch: 100%;
+  text-wrap: balance;
+}
+.mk-title {
+  font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+  font-stretch: 78%;
+  text-wrap: balance;
+}
+
+/* A button is a part on its frame: two gates hold it, and they let go when you reach for it. */
+.mk-btn,
+.mk .btn {
+  position: relative;
+  display: inline-block;
+  padding: 0.8rem 1.35rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--text, var(--ink));
+  color: var(--on, #fff);
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: transform 160ms;
+}
+.mk-btn:focus-visible {
+  outline-color: var(--text, var(--ink));
+}
+.mk-btn::before,
+.mk-btn::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.1875rem);
+  width: 0.625rem;
+  height: 0.375rem;
+  background: inherit;
+  transition: scale 160ms;
+}
+.mk-btn::before {
+  right: 100%;
+  transform-origin: right;
+}
+.mk-btn::after {
+  left: 100%;
+  transform-origin: left;
+}
+.mk-btn:hover {
+  transform: rotate(-1.5deg) translateY(-3px);
+}
+.mk-btn:hover::before,
+.mk-btn:hover::after {
+  scale: 0 1;
+}
+.mk .btn {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.mk-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.mk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 1.5rem;
+}
+.mk-actions > .mk-btn:first-child {
+  margin-left: 0.625rem;
+}
+
+/* ── Opening ── */
+.mk-open {
+  position: relative;
+  display: grid;
+  /* one screen, or as much more as the name and the words need on a small one */
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-height: max(100svh, 36rem);
+  padding: calc(var(--bar) + 1.25rem) var(--pad) var(--pad);
+  background: var(--pink);
+}
+.mk-open .spot,
+.mk-open h1 {
+  grid-area: 1 / 1;
+}
+.mk-open h1 {
+  align-self: center;
+  font-size: min(23vw, 34svh);
+  font-stretch: 120%;
+  line-height: 0.8;
+  text-align: center;
+  color: var(--cobalt);
+}
+.mk-open h1 span {
+  display: block;
+}
+.mk-open h1 {
+  transition: opacity 250ms;
+}
+.mk[data-live] .mk-open h1 {
+  opacity: 0;
+}
+.mk-open-text {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 32rem);
+  gap: 1.5rem 4rem;
+  align-items: end;
+  padding-top: 1.75rem;
+  font-size: 1.1875rem;
+}
+
+/* ── One project, one frame, one screen ── */
+.mk-kit {
+  /* the height that the words under the name take, with the room beneath them */
+  --words: calc(27.5rem + var(--pad));
+  /* each name is as large as the screen allows: full width, two fifths of the height, or what the words leave of it
+     (a name is 0.84 of its size a line, starts a tenth lower and its tails hang a fifth below). For want of height
+     it never goes under 2.5rem; the width of the screen it never exceeds. */
+  --size: min(
+    calc(95vw / var(--ems)),
+    max(2.5rem, min(calc(40svh / var(--rows)), calc((100svh - var(--bar) - 1.25rem - var(--words)) / (0.84 * var(--rows) + 0.3))))
+  );
+  display: grid;
+  height: 215svh;
+  background: var(--bg);
+  color: var(--text);
+}
+.mk-name,
+.mk-front {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.mk-name {
+  z-index: 0;
+  /* as tall as the part in front of it, so the two let go of the screen together and the project leaves as one page
+     (--front is set by the scene when that part has had to grow taller than the screen) */
+  height: var(--front, 100svh);
+  /* the tallest letters rise a tenth of their size above the line */
+  padding-top: calc(var(--bar) + 0.75rem + 0.1em);
+  font-size: var(--size);
+  line-height: 0.84;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--name);
+}
+.mk-name span {
+  display: block;
+  font-stretch: var(--stretch);
+}
+.mk-front {
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) 1fr minmax(0, 18rem);
+  /* the words sit at the bottom; the last row is kept for the hint under the first model */
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  height: 100svh;
+  padding: var(--pad);
+}
+.mk-front .spot {
+  position: absolute;
+  inset: 21% max(25%, 21.5rem) 3%;
+  cursor: grab;
+}
+.mk-front .spot:active {
+  cursor: grabbing;
+}
+.mk-about,
+.mk-steps {
+  position: relative;
+}
+.mk-steps {
+  grid-column: 3;
+}
+.mk-what {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.mk-about dl {
+  margin-top: 1rem;
+}
+.mk-about dl > div {
+  margin-top: 0.5rem;
+}
+.mk-about dt {
+  font-weight: 700;
+}
+.mk-about .mk-btn {
+  margin: 1.25rem 0 0 0.625rem;
+  /* a long project name may take the button a little past its column, which is better than a button of two lines */
+  white-space: nowrap;
+}
+.mk-steps {
+  counter-reset: step;
+  display: grid;
+  gap: 1.1rem;
+}
+.mk-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.875rem;
+  line-height: 1.35;
+}
+.mk-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  border: 2px solid currentColor;
+  border-radius: 0.3125rem;
+  font-weight: 700;
+  transition:
+    background 200ms,
+    color 200ms,
+    rotate 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+/* The project's number is one more of these marks: it is painted when the model is finished. */
+.mk-no {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+.mk-no b {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2rem;
+  border: 2px solid currentColor;
+  border-radius: 0.3125rem;
+  transition:
+    background 200ms,
+    color 200ms,
+    rotate 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.mk:not([data-live]) .mk-steps li::before,
+.mk:not([data-live]) .mk-no b,
+.mk-kit[data-built] .mk-no b,
+.mk-kit[data-step="1"] li:nth-child(-n + 1)::before,
+.mk-kit[data-step="2"] li:nth-child(-n + 2)::before,
+.mk-kit[data-step="3"] li:nth-child(-n + 3)::before {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--on);
+  rotate: -8deg;
+}
+
+/* Shown under the first model only, once it is finished. Its words mean nothing where there is no model to drag, so
+   they are not part of the page's text: the stylesheet draws them from data-hint. Until then nobody is told them. */
+.mk-front[data-hint]::after {
+  content: attr(data-hint);
+  grid-area: 2 / 3;
+  font-weight: 700;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 400ms,
+    visibility 0s 400ms;
+}
+.mk[data-live] .mk-kit[data-built] .mk-front[data-hint]::after {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* ── The shelf ── */
+.mk-shelf {
+  padding: calc(var(--bar) + 3.5rem) var(--pad) 6rem;
+  background: var(--white);
+}
+.mk-shelf-note {
+  max-width: 40rem;
+  margin-top: 1rem;
+  font-size: 1.1875rem;
+}
+.mk-shelf ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem 0;
+  margin-top: 1.5rem;
+  counter-reset: kit;
+}
+.mk-shelf li {
+  flex: 0 0 20%;
+}
+.mk-shelf a {
+  display: block;
+  font-weight: 700;
+}
+.mk-model {
+  display: block;
+  height: clamp(8rem, 15vw, 14rem);
+}
+.mk-plate {
+  position: relative;
+  display: block;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.2;
+  text-align: center;
+}
+.mk-plate::before {
+  counter-increment: kit;
+  content: counter(kit);
+  margin-right: 0.6em;
+  font-weight: 500;
+}
+.mk-line {
+  display: block;
+  padding: 0.6rem 0.9rem 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── Career ── */
+.mk-career {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) 1fr;
+  gap: 2rem;
+  padding-inline: var(--pad);
+  background: var(--sun);
+}
+.mk-stage {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+}
+.mk-stage .spot {
+  position: absolute;
+  inset: 14% 0 8%;
+  cursor: grab;
+}
+.mk-stage .spot:active {
+  cursor: grabbing;
+}
+.mk-jobs {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 3;
+  padding-top: calc(var(--bar) + 3.5rem);
+}
+.mk-jobs > ol > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 68svh;
+}
+.mk-jobs > ol {
+  /* room for the finished model to be looked at */
+  padding-bottom: 55svh;
+}
+.mk-years {
+  font-weight: 700;
+}
+.mk-jobs h3 {
+  margin-block: 0.25rem 0.5rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 900;
+  font-stretch: 85%;
+  line-height: 1;
+}
+.mk-roles {
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+.mk-when {
+  margin-left: 0.35rem;
+  font-weight: 500;
+}
+
+/* ── Things that open ── */
+.mk-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.mk-more summary::-webkit-details-marker {
+  display: none;
+}
+.mk-more i {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 4px 100% no-repeat;
+  transition: rotate 250ms;
+}
+.mk-more[open] i {
+  rotate: 45deg;
+}
+.mk-more > ul,
+.mk-more > p {
+  padding-bottom: 1.25rem;
+}
+.mk-more > ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.mk-jobs .mk-more {
+  margin-top: 0.5rem;
+}
+.mk-jobs .mk-more summary {
+  justify-content: start;
+}
+
+/* ── Skills ── */
+.mk-skills {
+  padding: calc(var(--bar) + 3.5rem) var(--pad) 6rem;
+  background: var(--white);
+}
+.mk-pots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  gap: 3rem 3rem;
+  margin-top: 3.5rem;
+}
+.mk-pots li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+.mk-pot {
+  height: 8.5rem;
+  margin-top: -1.25rem;
+}
+.mk-pots h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.mk-pots .mk-proof {
+  display: block;
+}
+
+/* ── Questions ── */
+.mk-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 2rem 4rem;
+  padding: calc(var(--bar) + 3.5rem) var(--pad) 6rem;
+  background: var(--cobalt);
+  color: var(--white);
+}
+.mk-faq .mk-more {
+  border-top: 3px solid currentColor;
+}
+.mk-faq h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.mk-faq p {
+  max-width: 66ch;
+}
+
+/* ── Contact ── */
+.mk-end {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 100svh;
+  padding: calc(var(--bar) + 2.5rem) var(--pad) var(--pad);
+  background: var(--tomato);
+}
+.mk-end .spot {
+  min-height: 17rem;
+}
+.mk-end-text {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 4rem;
+  align-items: end;
+}
+.mk-end-text > p {
+  max-width: 34rem;
+  font-size: 1.1875rem;
+}
+.mk-mail {
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.mk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.5rem;
+}
+
+/* For a screen reader only. */
+.mk-hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A picture of a finished model. It is shown, and so fetched, only where the 3D model is not there. */
+.mk-still {
+  display: none;
+}
+
+/* ── The side of the box: the facts, printed plainly ── */
+.mk-box {
+  position: relative;
+  padding: clamp(2.75rem, 5vw, 4.5rem) var(--pad);
+  background: var(--ink);
+  color: var(--white);
+}
+.mk-box dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  margin-right: clamp(9rem, 14vw, 13rem);
+}
+.mk-box dl > div {
+  padding-top: 0.75rem;
+  border-top: 3px solid currentColor;
+}
+.mk-box dt {
+  font-weight: 600;
+}
+.mk-box dd {
+  margin-top: 0.35rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(1.375rem, 2.1vw, 2rem);
+  font-weight: 900;
+  font-stretch: 82%;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.mk-box dd small {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  line-height: 1.35;
+}
+.mk-box dd a {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+}
+.mk-box dd a:hover {
+  text-decoration-thickness: 5px;
+}
+/* The one sticker on the box. */
+.mk-sticker {
+  position: absolute;
+  top: 50%;
+  right: var(--pad);
+  display: grid;
+  place-content: center;
+  width: clamp(7.5rem, 11vw, 10rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-weight: 900;
+  font-stretch: 78%;
+  line-height: 0.95;
+  text-align: center;
+  translate: 0 -50%;
+  rotate: 9deg;
+}
+.mk-sticker time {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.2;
+}
+
+/* ── Small print ── */
+.mk-colophon {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-top: 2.25rem;
+  padding-top: 0.9rem;
+  border-top: 3px solid currentColor;
+  font-size: 0.9375rem;
+}
+
+/* ── A case study ── */
+.mk-case-top {
+  padding: calc(var(--bar) + 1.5rem) var(--pad) clamp(2rem, 4vw, 3.5rem);
+  background: var(--bg);
+  color: var(--text);
+}
+.mk-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.mk-crumbs li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+}
+.mk-crumbs a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.mk-case-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  align-items: center;
+  margin-top: clamp(1.5rem, 3vw, 3rem);
+}
+.mk-case-head h1 {
+  color: var(--name);
+}
+.mk-case-role {
+  margin-top: 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.mk-case-lede {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  font-size: 1.1875rem;
+}
+.mk-case-head img {
+  width: 100%;
+  max-height: 26rem;
+  object-fit: contain;
+}
+.mk-case-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 3rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding: clamp(2.5rem, 5vw, 5rem) var(--pad);
+}
+.mk-case-main {
+  display: grid;
+  gap: 2.75rem;
+  max-width: 44rem;
+}
+.mk-case-body h2 {
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  font-weight: 900;
+  font-stretch: 85%;
+  line-height: 1.05;
+}
+.mk-case-main p,
+.mk-case-main ul {
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+}
+.mk-case-main ul {
+  display: grid;
+  gap: 0.6rem;
+}
+/* each point hangs from a gate, like a part on its frame */
+.mk-case-main li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.mk-case-main li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.75rem;
+  height: 0.375rem;
+  background: var(--bg);
+}
+.mk-case-side {
+  position: sticky;
+  top: calc(var(--bar) + 1.5rem);
+  padding-top: 1rem;
+  border-top: 3px solid currentColor;
+}
+.mk-case-side dl {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.mk-case-side dt {
+  font-weight: 700;
+}
+.mk-case-ask {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 3px solid currentColor;
+}
+.mk-case-ask .mk-btn {
+  margin: 1.1rem 0 0 0.625rem;
+}
+.mk-case > .mk-colophon {
+  margin: 0 var(--pad) 2.5rem;
+}
+.mk-case-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--pad);
+  background: var(--bg);
+  color: var(--text);
+}
+.mk-case-next a:first-child {
+  font-weight: 700;
+}
+.mk-case-next .mk-say {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--name);
+}
+.mk-case-next a:first-child:hover .mk-say {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+
+/* ── A page that is not there, or did not load ── */
+.mk-lost {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  min-height: 100svh;
+  padding: calc(var(--bar) + 2rem) var(--pad) 3rem;
+  background: var(--bg, var(--sun));
+}
+.mk-lost > p {
+  max-width: 34rem;
+  font-size: 1.1875rem;
+}
+.mk-lost .mk-actions {
+  margin-top: 0.5rem;
+}
+/* An empty frame: the part that belongs here has been snapped off. */
+.mk-gap {
+  position: relative;
+  width: min(100%, 17rem);
+  aspect-ratio: 2.1;
+  margin-bottom: 1rem;
+  border: 0.5rem solid currentColor;
+  border-radius: 0.75rem;
+}
+.mk-gap::before,
+.mk-gap::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.25rem);
+  width: 1.5rem;
+  height: 0.5rem;
+  background: currentColor;
+}
+.mk-gap::before {
+  left: 0;
+}
+.mk-gap::after {
+  right: 0;
+}
+
+/* ── A wide screen that is not tall: the words beside the model get wider columns and closer lines, then give up their
+   smaller print, so that the name above them keeps most of its size. (These start where the phone layout below
+   ends, at 56rem, with no width left between the two: a window can be a fraction of a pixel wide.) ── */
+@media (min-width: 56.001rem) and (max-height: 46rem) {
+  .mk-kit {
+    --words: calc(21rem + var(--pad));
+  }
+  .mk-front {
+    grid-template-columns: minmax(0, 21rem) 1fr minmax(0, 21rem);
+  }
+  .mk-front .spot {
+    inset-inline: max(25%, 24rem);
+  }
+  .mk-what {
+    font-size: 1.375rem;
+  }
+  /* each label on the same line as what it names */
+  .mk-about dl {
+    margin-top: 0.75rem;
+  }
+  .mk-about dl > div {
+    margin-top: 0.3rem;
+  }
+  .mk-about dt,
+  .mk-about dd {
+    display: inline;
+  }
+  /* (a space follows each label in the page) */
+  .mk-about dt {
+    margin-right: 0.25em;
+  }
+  .mk-about .mk-btn {
+    margin-top: 1rem;
+    padding: 0.7rem 1.1rem;
+  }
+}
+@media (min-width: 56.001rem) and (max-height: 38rem) {
+  .mk-kit {
+    --words: calc(13rem + var(--pad));
+  }
+  .mk-about dl {
+    display: none;
+  }
+  .mk-steps {
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+  }
+  .mk-steps li {
+    line-height: 1.25;
+  }
+}
+
+/* ── Phones and tall screens ── */
+@media (max-width: 56rem), (max-aspect-ratio: 1 / 1), (max-height: 30rem) {
+  .mk-wide {
+    display: none;
+  }
+  .mk-open-text,
+  .mk-faq,
+  .mk-end-text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* as wide as the screen allows, but on a wide screen that is not tall the two lines still fit under the bar */
+  .mk-open h1 {
+    font-size: min(23vw, calc(62svh - 2.75rem));
+  }
+  /* name, then the model in whatever room is left, then the words */
+  .mk-kit {
+    --words: 0px;
+  }
+  .mk-kit {
+    /* the bar and the name, which the part in front leaves clear */
+    --head: calc(var(--bar) + 0.75rem + var(--size) * (0.84 * var(--rows) - 0.2));
+  }
+  /* The model keeps a fair height. If the words then need more than the screen has, the part is taller than the
+     screen: it stays put with its top showing, and its last lines come up as the project leaves. */
+  .mk-front {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(8.5rem, 1fr);
+    grid-auto-rows: auto;
+    align-items: stretch;
+    gap: 0.9rem;
+    height: auto;
+    min-height: 100svh;
+    padding-top: var(--head);
+    padding-bottom: 1.25rem;
+  }
+  .mk-front[data-hint]::after {
+    grid-area: auto / 1;
+    font-size: 0.9375rem;
+  }
+  .mk-steps {
+    grid-column: 1;
+    gap: 0.55rem;
+    font-size: 0.9375rem;
+  }
+  .mk-steps li {
+    grid-template-columns: 1.625rem 1fr;
+    gap: 0.625rem;
+    line-height: 1.25;
+  }
+  .mk-steps li::before {
+    height: 1.5rem;
+  }
+  .mk-what {
+    font-size: 1.125rem;
+  }
+  .mk-about dl {
+    display: none;
+  }
+  .mk-about .mk-btn {
+    margin-top: 0.75rem;
+    padding: 0.6rem 1rem;
+    white-space: normal;
+  }
+  .mk-front .spot {
+    position: relative;
+    inset: auto;
+    margin-inline: calc(var(--pad) * -1);
+  }
+  .mk-shelf li {
+    flex-basis: 50%;
+  }
+  .mk-line {
+    padding-inline: 0.5rem;
+  }
+  /* the number sits beside the first line and takes no height of its own from the model */
+  .mk-no {
+    float: right;
+    margin: 0 0 0.25rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .mk-no b {
+    min-width: 1.75rem;
+    height: 1.5rem;
+  }
+  .mk-box dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+    margin: 6.5rem 0 0;
+  }
+  .mk-sticker {
+    top: 1.5rem;
+    width: 7rem;
+    translate: none;
+  }
+  .mk-case-head,
+  .mk-case-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-case-head img {
+    max-height: 15rem;
+  }
+  .mk-case-side {
+    position: static;
+  }
+  .mk-career {
+    display: block;
+  }
+  /* the model stays at the top, and the jobs pass under it */
+  .mk-stage {
+    z-index: 1;
+    height: 46svh;
+    margin-inline: calc(var(--pad) * -1);
+    background: var(--sun);
+  }
+  .mk-stage .spot {
+    inset: calc(var(--bar) + 0.5rem) 4% 2%;
+  }
+  .mk-jobs {
+    z-index: 0;
+    padding-top: 1rem;
+  }
+  .mk-jobs > ol > li {
+    justify-content: start;
+    min-height: 56svh;
+    padding-top: 2rem;
+  }
+  /* the pinned model lets go later here, so less room is needed after the last job */
+  .mk-jobs > ol {
+    padding-bottom: 16svh;
+  }
+  /* as wide as the screen, unless that would make it taller than what shows of the screen under the bar */
+  .mk-end .spot {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: calc((100svh - var(--bar) - 1.5rem) * 2.1);
+    aspect-ratio: 2.1;
+    min-height: 0;
+  }
+  .mk-pots li {
+    grid-template-columns: 6rem 1fr;
+  }
+  .mk-pot {
+    height: 6rem;
+  }
+}
+
+/* ── A phone held sideways: the model on the left, the words beside it ── */
+@media (max-width: 56rem) and (min-aspect-ratio: 3 / 2), (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+  .mk-kit {
+    --size: min(calc(95vw / var(--ems)), calc(20svh / var(--rows)));
+  }
+  .mk-front {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 0.4rem 1.5rem;
+    padding-bottom: 0.75rem;
+    /* the words shrink with the screen so that they always fit beside the model */
+    font-size: clamp(0.75rem, 3.4svh, 0.9375rem);
+  }
+  .mk-front .spot {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: start;
+    height: calc(100svh - var(--head) - 0.75rem);
+    margin-inline: 0;
+  }
+  /* the words keep clear of the name above them, tails and all, even when they fill the whole height */
+  .mk-about {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin-top: calc(var(--size) * 0.5);
+  }
+  .mk-steps {
+    grid-area: 2 / 2;
+    gap: 0.35rem;
+    font-size: inherit;
+  }
+  .mk-front[data-hint]::after {
+    grid-area: 3 / 2;
+    font-size: inherit;
+  }
+  .mk-what {
+    font-size: 1.2em;
+  }
+  .mk-about .mk-btn {
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.9rem;
+  }
+  /* the career goes back to two columns, with the model pinned beside the jobs */
+  .mk-career {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+  .mk-stage {
+    z-index: auto;
+    height: 100svh;
+    margin-inline: 0;
+    background: none;
+  }
+  .mk-stage .spot {
+    inset: calc(var(--bar) + 0.5rem) 0 4%;
+  }
+  .mk-jobs {
+    z-index: 3;
+    padding-top: calc(var(--bar) + 1.5rem);
+  }
+  .mk-jobs > ol > li {
+    justify-content: center;
+    min-height: 80svh;
+    padding-top: 0;
+  }
+  .mk-jobs > ol {
+    padding-bottom: 55svh;
+  }
+}
+
+/* Without the 3D models (no graphics chip, scripts switched off, or the 3D code never arrived) a project needs no
+   scrolling room, and a picture of each finished model stands where the model would be. */
+.mk:is([data-flat], :has(.mk-nojs)) {
+  .mk-kit {
+    /* nothing is pinned, so the words take nothing from the name: whatever figure the scene had put on the section
+       (it may have been running until a moment ago, or be waiting while the page is printed) does not count here */
+    --words: 0px !important;
+    height: auto;
+    min-height: 0;
+  }
+  /* (the plastic, if it was running, is put away: see KitScene) */
+  .mk-canvas,
+  .mk-view {
+    display: none;
+  }
+  .mk-name,
+  .mk-front {
+    grid-area: auto;
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+  .mk-front {
+    grid-template-rows: auto;
+    padding-top: var(--pad);
+  }
+  .mk-still {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .mk-front .spot {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: center;
+    height: clamp(15rem, 30vw, 26rem);
+    cursor: auto;
+  }
+  .mk-about {
+    grid-area: 1 / 1;
+  }
+  .mk-steps {
+    grid-area: 1 / 3;
+  }
+  .mk-front::after,
+  .mk-end .spot {
+    display: none;
+  }
+  /* nothing stands between the heading and the words under it now, so they close up */
+  .mk-end {
+    min-height: 0;
+    row-gap: clamp(2.5rem, 6vw, 5rem);
+  }
+  /* a pot seen from above: its lid */
+  .mk-pots li {
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1.25rem;
+  }
+  .mk-pot {
+    height: 4.5rem;
+    margin-top: 0;
+    border: 0.5rem solid color-mix(in srgb, var(--pot) 72%, #000);
+    border-radius: 50%;
+    background: var(--pot);
+  }
+  /* the jobs no longer wait for a model beside them, so they sit together, and the picture of the team closes them */
+  .mk-career {
+    display: flex;
+    flex-direction: column;
+  }
+  .mk-stage {
+    order: 1;
+    position: static;
+    align-self: stretch;
+    height: auto;
+    margin: 0;
+    padding-bottom: 3rem;
+    background: none;
+  }
+  .mk-stage .spot {
+    position: static;
+    height: clamp(15rem, 34vw, 26rem);
+    cursor: auto;
+  }
+  .mk-jobs {
+    padding-top: calc(var(--bar) + 3.5rem);
+  }
+  .mk-jobs > ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 2.5rem 3rem;
+    padding-block: 2.5rem 3rem;
+  }
+  .mk-jobs > ol > li {
+    justify-content: start;
+    min-height: 0;
+    padding-top: 0;
+  }
+  @media (max-width: 56rem), (max-aspect-ratio: 1 / 1), (max-height: 30rem) {
+    .mk-front .spot,
+    .mk-about,
+    .mk-steps {
+      grid-area: auto;
+    }
+    .mk-front .spot {
+      height: 15rem;
+      margin-inline: 0;
+    }
+  }
+  /* a phone held sideways: the picture on the left, the words beside it at their ordinary size (nothing has to fit one screen) */
+  @media (max-width: 56rem) and (min-aspect-ratio: 3 / 2), (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+    .mk-front {
+      row-gap: 1rem;
+      font-size: inherit;
+    }
+    .mk-front .spot {
+      grid-area: 1 / 1 / span 2 / 2;
+      align-self: start;
+    }
+    .mk-about {
+      grid-area: 1 / 2;
+      align-self: start;
+      margin-top: 0;
+    }
+    .mk-steps {
+      grid-area: 2 / 2;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-kit {
+    height: auto;
+    min-height: 100svh;
+  }
+  .mk-front[data-hint]::after {
+    display: none;
+  }
+  .mk *,
+  .mk *::before,
+  .mk *::after {
+    transition: none !important;
+  }
+}
+/* On paper (or saved as a PDF) the page keeps its colours, since much of its type is white on colour, and nothing is
+   cut in two by the edge of a sheet where that can be helped. The scene swaps the 3D models for their pictures. */
+@media print {
+  .mk {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mk-canvas,
+  .mk-view,
+  .mk-bar,
+  .mk-skip {
+    display: none;
+  }
+  .mk-kit,
+  .mk-shelf li,
+  .mk-jobs > ol > li,
+  .mk-pots li,
+  .mk-more,
+  .mk-box dl > div {
+    break-inside: avoid;
+  }
+  /* The folded parts (what I did at each job, the answers) are printed open, without their plus signs. A browser
+     that does not know this rule has them opened by the page's code instead: see KitScene. */
+  .mk-more::details-content {
+    content-visibility: visible;
+  }
+  .mk-more i {
+    display: none;
+  }
+  /* A sheet is as narrow as a phone, but nothing on it is short of room: each project keeps its role and its tools. */
+  .mk-about dl {
+    display: block;
+  }
+}

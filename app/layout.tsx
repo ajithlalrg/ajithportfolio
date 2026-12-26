@@ -1,165 +1,58 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono, Archivo_Black } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import "./globals.css";
-import { yearsOfExperience } from "@/lib/yoe";
-import { siteUrl, siteName } from "@/lib/site";
-import ServiceWorkerRegister from "@/components/sw-register";
-import CursorFollower from "@/components/CursorFollower";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import HistoryEntries from "@/components/HistoryEntries";
+import Snow from "@/components/Snow";
+import ServiceWorkerRegister from "@/components/sw-register";
+import { homeTitle, profiles, siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const sans = Space_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-});
-
-const display = Archivo_Black({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-  variable: "--font-display",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-mono",
-});
-
-const yoe = yearsOfExperience();
-const siteDescription = `Engineering Manager / Technical Delivery Manager with ${yoe}+ years building enterprise-scale digital platforms across e-commerce, retail, travel, content, and mobile. Leading 20+ engineers at PwC India, shipping with Next.js, React, React Native, AEM, and Magento.`;
-
+// Shared by every page. A page adds its own address, description and share card: Next replaces these objects whole,
+// it does not merge them, so nothing page-specific (such as a canonical address) may be set here.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: siteName, template: "%s | Ajith Lal R" },
+  title: { default: homeTitle, template: `%s | ${siteName}` },
   description: siteDescription,
-  applicationName: "Ajith Lal R Portfolio",
-  category: "technology",
-  generator: "Next.js",
-  referrer: "origin-when-cross-origin",
-  keywords: [
-    "Ajith Lal R",
-    "Ajith Lal",
-    "Ajithlal",
-    "Engineering Manager",
-    "Technical Delivery Manager",
-    "Frontend Architect",
-    "PwC India",
-    "Chennai",
-    "Next.js Developer",
-    "React Developer",
-    "React Native Developer",
-    "Cross-platform Mobile",
-    "Adobe Experience Manager",
-    "AEM Developer",
-    "Magento Frontend",
-    "Headless CMS",
-    "Frontend Architecture",
-    "Adobe Certified Expert",
-    "Engineering Leadership",
-    "Technical Delivery",
-    "E-commerce Architecture",
-    "Enterprise Frontend",
-  ],
-  authors: [{ name: "Ajith Lal R", url: siteUrl }],
-  creator: "Ajith Lal R",
-  publisher: "Ajith Lal R",
+  applicationName: siteName,
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
   formatDetection: { email: false, address: false, telephone: false },
   manifest: "/manifest.json",
   icons: {
+    // Search results show a favicon only from a square picture file of 48 pixels or a multiple of it, so that comes first.
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
     ],
-    apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/favicon.ico"],
-  },
-  openGraph: {
-    type: "profile",
-    url: siteUrl,
-    title: siteName,
-    description: siteDescription,
-    siteName: "Ajith Lal R Portfolio",
-    locale: "en_US",
-    // og:image is auto-injected from app/opengraph-image.tsx as a real 1200x630 PNG
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteName,
-    description: siteDescription,
-    creator: "@ajithlalr",
-    site: "@ajithlalr",
-    // twitter:image is auto-injected from app/twitter-image.tsx
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   robots: {
     index: true,
     follow: true,
-    nocache: false,
-    googleBot: {
-      index: true,
-      follow: true,
-      noimageindex: false,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
   },
-  alternates: {
-    canonical: siteUrl,
-  },
-  appleWebApp: {
-    capable: true,
-    title: "Ajith Lal R",
-    statusBarStyle: "black-translucent",
-  },
-  other: {
-    "profile:first_name": "Ajith Lal",
-    "profile:last_name": "R",
-    "profile:gender": "male",
-    "mobile-web-app-capable": "yes",
-    "application-name": "Ajith Lal R",
-  },
-  verification: {
-    google: "4Yg68Lm_iwGxrnIk9J4nGot2pEU7XVcJ408F4jyyDAo",
-  },
+  appleWebApp: { title: siteName },
+  verification: { google: "4Yg68Lm_iwGxrnIk9J4nGot2pEU7XVcJ408F4jyyDAo" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#C8334A",
+  themeColor: "#f7f5ff",
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",
 };
 
-const personLd = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
   "@id": `${siteUrl}/#person`,
-  name: "Ajith Lal R",
+  name: siteName,
   alternateName: ["Ajith Lal", "Ajithlal R", "Ajith Lal Raghavan"],
   url: siteUrl,
-  image: {
-    "@type": "ImageObject",
-    url: `${siteUrl}/opengraph-image`,
-    width: 1200,
-    height: 630,
-    caption: "Ajith Lal R — Engineering Manager & Technical Delivery Manager",
-  },
   jobTitle: "Engineering Manager / Technical Delivery Manager",
   description: siteDescription,
-  worksFor: {
-    "@type": "Organization",
-    name: "PwC India",
-    url: "https://www.pwc.in",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Chennai",
-    addressRegion: "Tamil Nadu",
-    addressCountry: "IN",
-  },
+  worksFor: { "@type": "Organization", name: "PwC India", url: "https://www.pwc.in" },
+  address: { "@type": "PostalAddress", addressLocality: "Chennai", addressRegion: "Tamil Nadu", addressCountry: "IN" },
   alumniOf: {
     "@type": "CollegeOrUniversity",
     name: "St. Xavier's Catholic College of Engineering",
@@ -181,60 +74,50 @@ const personLd = {
     "Team Mentoring",
   ],
   hasCredential: [
-    {
-      "@type": "EducationalOccupationalCredential",
-      name: "Adobe Certified Expert — Commerce Frontend Developer",
-      credentialCategory: "certification",
-      recognizedBy: { "@type": "Organization", name: "Adobe", url: "https://www.adobe.com" },
-      dateCreated: "2023-01-01",
-    },
-    {
-      "@type": "EducationalOccupationalCredential",
-      name: "Adobe Certified Professional — Commerce Business Practitioner",
-      credentialCategory: "certification",
-      recognizedBy: { "@type": "Organization", name: "Adobe", url: "https://www.adobe.com" },
-      dateCreated: "2023-01-01",
-    },
-  ],
-  sameAs: [
-    "https://linkedin.com/in/ajithlalrg",
-    "https://github.com/ajithlalrg",
-  ],
+    "Adobe Certified Expert — Commerce Frontend Developer",
+    "Adobe Certified Professional — Commerce Business Practitioner",
+  ].map((name) => ({
+    "@type": "EducationalOccupationalCredential",
+    name,
+    credentialCategory: "certification",
+    recognizedBy: { "@type": "Organization", name: "Adobe", url: "https://www.adobe.com" },
+    dateCreated: "2023",
+  })),
+  sameAs: Object.values(profiles),
 };
 
-const websiteLd = {
-  "@context": "https://schema.org",
+const website = {
   "@type": "WebSite",
   "@id": `${siteUrl}/#website`,
   url: siteUrl,
   name: siteName,
+  alternateName: `${siteName} Portfolio`,
   description: siteDescription,
-  inLanguage: "en-US",
+  inLanguage: "en",
   publisher: { "@id": `${siteUrl}/#person` },
 };
 
-// Site-wide entities only. Page-specific JSON-LD (ProfilePage + FAQPage, case studies) lives with each page.
-const jsonLd = { "@context": "https://schema.org", "@graph": [personLd, websiteLd] };
+// Who the site is about, and the site itself. Each page adds what it is (a profile, a case study).
+const jsonLd = { "@context": "https://schema.org", "@graph": [person, website] };
+
+// Vercel serves these two scripts only on its own deployments. Anywhere else they would be a failed request on every page.
+const onVercel = process.env.VERCEL === "1";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // Next jumps to the top of a new page at once when it is told that the page's scrolling is otherwise smooth.
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
-        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-        <link rel="alternate" type="text/html" href="/sitemap.html" title="HTML Sitemap" />
-        <meta name="geo.region" content="IN-TN" />
-        <meta name="geo.placename" content="Chennai" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <link rel="describedby" type="text/plain" href="/llms.txt" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className={`${sans.variable} ${display.variable} ${mono.variable} font-sans grain`}>
-        <CursorFollower />
+      <body>
         {children}
+        <HistoryEntries />
+        <Snow />
         <ServiceWorkerRegister />
-        <Analytics />
-        <SpeedInsights />
+        {onVercel && <Analytics />}
+        {onVercel && <SpeedInsights />}
         <GoogleAnalytics />
       </body>
     </html>

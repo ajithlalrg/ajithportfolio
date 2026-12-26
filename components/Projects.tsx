@@ -1,134 +1,81 @@
-"use client";
+import { shops, textOn } from "@/lib/street";
 
-import { motion } from "framer-motion";
-import TiltCard from "./TiltCard";
-import Marquee from "./Marquee";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import SplitText from "./SplitText";
-import { projects, type Category } from "@/lib/projects";
+/** Struck onto the label when the scooter picks the parcel up. */
+function Postmark({ id, kind }: { id: string; kind: [string, string] }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="postmark">
+      <path id={`ring-${id}`} d="M50 50m-36.5 0a36.5 36.5 0 1 1 73 0a36.5 36.5 0 1 1 -73 0" fill="none" />
+      <circle cx="50" cy="50" r="47.5" />
+      <circle cx="50" cy="50" r="31" />
+      <text className="postmark-ring">
+        <textPath href={`#ring-${id}`} textLength="222" lengthAdjust="spacing">
+          Delivered by Ajith Lal R in India
+        </textPath>
+      </text>
+      <text x="50" y="49" className="postmark-kind">
+        {kind[0]}
+      </text>
+      <text x="50" y="62" className="postmark-kind">
+        {kind[1]}
+      </text>
+    </svg>
+  );
+}
 
-const categoryStyle: Record<Category, { bg: string; text: string; label: string; tilt: number }> = {
-  enterprise: { bg: "bg-ink", text: "text-bone", label: "ENTERPRISE", tilt: -1.5 },
-  "e-commerce": { bg: "bg-canvas", text: "text-bone", label: "E-COMMERCE", tilt: 1.5 },
-  mobile: { bg: "bg-blood", text: "text-bone", label: "MOBILE", tilt: -2 },
-  marketing: { bg: "bg-neon", text: "text-ink", label: "MARKETING", tilt: -2 },
-  branding: { bg: "bg-canvas-hi", text: "text-bone", label: "BRANDING", tilt: 2 },
-};
-
+/** Each project is a parcel with a shipping label: who it went to, what was inside, my role, what it was built with. */
 export default function Projects() {
   return (
-    <section
-      id="projects"
-      className="relative py-24 px-4 sm:px-6 bg-bone text-ink border-y-[3px] border-ink overflow-hidden"
-    >
-      <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" aria-hidden />
-
-      {/* full-bleed marquee on top */}
-      <div className="absolute top-0 left-0 right-0 bg-canvas text-bone py-2 border-b-[3px] border-ink overflow-hidden">
-        <Marquee
-          items={[
-            <span key="a" className="display text-xl">{projects.length} PLATFORMS</span>,
-            <span key="b" className="display text-xl text-neon">★</span>,
-            <span key="c" className="display text-xl">10+ GLOBAL CLIENTS</span>,
-            <span key="d" className="display text-xl text-neon">★</span>,
-            <span key="e" className="display text-xl">ENTERPRISE / E-COMMERCE / MOBILE / MARKETING / BRANDING</span>,
-            <span key="f" className="display text-xl text-neon">★</span>,
-          ]}
-          separator={<span className="mx-5 display text-xl">/</span>}
-        />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto pt-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5 }}
-          className="mb-12 flex flex-wrap items-end justify-between gap-4"
-        >
-          <div>
-            <div className="inline-block bg-canvas text-bone px-3 py-1 mono uppercase text-[11px] tracking-widest mb-3">
-              05 / Work
+    <section id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title" className="sr-only">
+        Projects
+      </h2>
+      {shops.map(({ id, project: p, contents, kind, color }, i) => (
+        <div key={id} id={id} className="stop" style={{ "--c": color, "--on": textOn(color) } as React.CSSProperties}>
+          <article className="label">
+            <header>
+              <div className="label-to">
+                <span className="field">To</span>
+                <h3 className="heading">{p.client}</h3>
+              </div>
+              <p className="label-tag">
+                <b>{i + 1}</b> of {shops.length}
+              </p>
+            </header>
+            <div className="cell label-contents">
+              <div>
+                <span className="field">Contents</span>
+                <p className="label-what">{contents}</p>
+              </div>
+              <Postmark id={id} kind={kind} />
             </div>
-            <h2 aria-label="The brag wall." className="display text-5xl sm:text-7xl">
-              <SplitText text="THE BRAG" />{" "}
-              <SplitText text="WALL." delay={0.12} className="bg-ink text-neon border-[3px] border-ink inline-block px-3" />
-            </h2>
-          </div>
-          <p className="mono text-sm uppercase tracking-widest max-w-md">
-            Real shipped. Real revenue. Real bugs.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-7" style={{ perspective: "1400px" }}>
-          {projects.map((p, i) => {
-            const style = categoryStyle[p.category];
-            return (
-              <motion.div
-                key={p.name}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: (i % 4) * 0.07 }}
-              >
-                <TiltCard max={8} className="brutal p-6 h-full relative">
-                  <span
-                    className={`absolute -top-4 -right-3 ${style.bg} ${style.text} border-[3px] border-ink chunk px-3 py-1 mono uppercase text-[10px] tracking-widest`}
-                    style={{ transform: `rotate(${style.tilt}deg)` }}
-                  >
-                    {style.label}
-                  </span>
-
-                  <div className="mono uppercase text-[10px] tracking-widest opacity-70">
-                    /{String(i + 1).padStart(2, "0")} · {p.client}
-                  </div>
-                  <h3 className="display text-2xl sm:text-3xl mt-2 leading-tight">{p.name}</h3>
-                  <p className="mono text-[11px] uppercase tracking-widest mt-1 opacity-80">
-                    {p.role}
-                  </p>
-
-                  <div className="mt-4 bg-canvas/10 border-2 border-ink px-3 py-2 text-sm">
-                    <span className="mono uppercase text-[10px] tracking-widest mr-2 opacity-70">brief —</span>
-                    {p.problem}
-                  </div>
-
-                  <ul className="mt-4 space-y-2">
-                    {p.contributions.map((c, ci) => (
-                      <li key={ci} className="flex gap-2 text-sm leading-snug">
-                        <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 ${style.bg} border-2 border-ink`} />
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-5 pt-4 border-t-[3px] border-ink/70 flex flex-wrap gap-1.5">
-                    {p.technologies.map((t) => (
-                      <span
-                        key={t}
-                        className="mono text-[10px] uppercase tracking-widest bg-bone border-2 border-ink px-2 py-0.5 hover:bg-ink hover:text-bone transition-colors"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                  {p.slug && (
-                    <Link
-                      href={`/work/${p.slug}`}
-                      aria-label={`Read the case study: ${p.name}`}
-                      data-cursor="active"
-                      className="mt-5 inline-flex items-center gap-2 bg-ink text-bone border-[3px] border-ink chunk px-4 py-2 mono uppercase text-[11px] tracking-widest hover:bg-neon hover:text-ink transition-colors"
-                    >
-                      Read the case study <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
-                    </Link>
-                  )}
-                </TiltCard>
-              </motion.div>
-            );
-          })}
+            <div className="split">
+              <div className="cell">
+                <span className="field">My role</span>
+                <p>{p.role.replace(" | ", ", ")}</p>
+              </div>
+              <div className="cell">
+                <span className="field">Built with</span>
+                <p>{p.technologies.slice(0, 5).join(", ")}</p>
+              </div>
+            </div>
+            <details className="more">
+              <summary>
+                What I did <span aria-hidden="true" className="plus" />
+              </summary>
+              <ul>
+                {p.contributions.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </details>
+            {p.slug && (
+              <a href={`/work/${p.slug}`} className="label-link">
+                Read the {p.client} case study
+              </a>
+            )}
+          </article>
         </div>
-      </div>
+      ))}
     </section>
   );
 }

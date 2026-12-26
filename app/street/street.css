@@ -1,0 +1,752 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #1c1f4a;
+  --color-paper: #fffdf8;
+  --color-sky: #2f9df4;
+  --color-sun: #ffc21f;
+
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light only;
+  --rule: 2px solid var(--color-ink);
+  --quiet: #555a86;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-sky);
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+/* The two typefaces are named on this element and not on the page, so the font variables get their values here. */
+.street-root {
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-sun);
+}
+
+:focus-visible {
+  outline: 3px solid #d6005c;
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* ── Shared pieces ── */
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.25rem, 1.9vw, 1.6875rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+  }
+  .heading-lg {
+    font-size: clamp(1.4375rem, 2.3vw, 2.0625rem);
+    text-wrap: balance;
+  }
+  .field {
+    display: block;
+    color: var(--quiet);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+  .link:hover {
+    text-decoration-thickness: 4px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.625rem;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: translate 150ms;
+  }
+  .btn:hover {
+    translate: 0 -2px;
+  }
+  .btn-dark {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-light {
+    background: var(--color-paper);
+  }
+  .btn-line {
+    border-color: var(--color-ink);
+  }
+  .plus {
+    position: relative;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: rotate 200ms;
+  }
+  .plus::before,
+  .plus::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1.25px) 0;
+    background: currentColor;
+  }
+  .plus::after {
+    rotate: 90deg;
+  }
+  [open] > summary .plus {
+    rotate: 45deg;
+  }
+  .skip {
+    position: fixed;
+    z-index: 70;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.625rem;
+    background: var(--color-sun);
+    font-weight: 700;
+  }
+  .skip:not(:focus) {
+    translate: 0 -200%;
+  }
+
+  /* ── Top bar ── */
+  .top {
+    position: fixed;
+    z-index: 50;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+  .top > nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.125rem clamp(1rem, 3vw, 2.5rem);
+  }
+  .chip {
+    padding: 0.5625rem 0.9375rem;
+    border-radius: 0.625rem;
+    background: var(--color-paper);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 150ms;
+  }
+  .chip:hover {
+    background: #ffe08a;
+  }
+  .chip-name {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .chip-go:not(:hover) {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  [data-night] .chip-go:not(:hover) {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  /* ── The street: a still picture first, then the live scene fades in over it ── */
+  .street {
+    position: fixed;
+    inset: 0;
+    background: var(--color-sky) url("/street/start-wide.webp") center / cover;
+  }
+  .street canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: arrive 500ms both;
+  }
+
+  /* ── Stops ── */
+  .ride {
+    position: relative;
+    pointer-events: none;
+  }
+  .ride :is(a, button, .label, .panel) {
+    pointer-events: auto;
+  }
+  .stop {
+    display: flex;
+    align-items: center;
+    min-height: 92vh;
+    padding: 5.625rem clamp(1rem, 5vw, 5.25rem) 6.25rem;
+  }
+  .stop-short {
+    min-height: 78vh;
+  }
+  .hero {
+    align-items: flex-start;
+    min-height: 100vh;
+    padding-top: clamp(5.75rem, 13vh, 8.125rem);
+  }
+  .hero-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.5rem 3.5rem;
+    width: 100%;
+  }
+  .hero-title {
+    max-width: 19ch;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.6875rem, 3.5vw, 3.25rem);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .hero-text {
+    max-width: 44ch;
+    padding-top: 0.375rem;
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+    font-weight: 500;
+  }
+
+  /* ── Shipping labels ── */
+  .label,
+  .panel {
+    border: var(--rule);
+    border-radius: 0.375rem;
+    background: var(--color-paper);
+    box-shadow: 0 18px 40px -16px rgb(28 31 74 / 0.45);
+  }
+  .label {
+    width: min(27rem, 100%);
+    overflow: hidden;
+  }
+  .label > header {
+    display: flex;
+    border-bottom: var(--rule);
+  }
+  .label-to {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1.125rem 0.875rem;
+  }
+  .label-tag {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 6.5rem;
+    max-width: 8.125rem;
+    padding: 0.625rem 0.875rem;
+    border-left: var(--rule);
+    background: var(--c);
+    color: var(--on);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .label-tag b {
+    font-family: var(--font-display);
+    font-size: 2.125rem;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .label-what {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
+  .label-contents {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .postmark {
+    --mark: color-mix(in srgb, var(--c) 36%, var(--color-ink));
+    flex: none;
+    width: 6.25rem;
+    margin-block: -0.375rem;
+    rotate: -13deg;
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 2.2;
+    transition:
+      scale 170ms cubic-bezier(0.5, 0, 1, 0.6) 420ms,
+      opacity 80ms linear 420ms;
+  }
+  .postmark text {
+    fill: var(--mark);
+    stroke: none;
+  }
+  .postmark-ring {
+    font-size: 8.6px;
+    font-weight: 700;
+  }
+  .postmark-kind {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-anchor: middle;
+  }
+  /* With the live scene running, the stamp lands just after the parcel does. */
+  [data-live] .stop:not([data-visited]) .postmark {
+    opacity: 0;
+    scale: 2.1;
+  }
+  /* The scene fades a label out as it leaves; one being used stays solid. */
+  :is(.label, .panel, .hero-in):focus-within {
+    opacity: 1 !important;
+  }
+  .cell {
+    padding: 0.8125rem 1.125rem 0.9375rem;
+  }
+  .cell + .cell,
+  .split {
+    border-top: var(--rule);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .split .cell + .cell {
+    border-top: 0;
+    border-left: var(--rule);
+  }
+  .label-link {
+    display: block;
+    padding: 0.8125rem 1.125rem;
+    border-top: var(--rule);
+    background: var(--c);
+    color: var(--on);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .label-link:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .more {
+    border-top: var(--rule);
+  }
+  .more summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.125rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    pointer-events: auto;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more summary:hover {
+    background: #fff0c2;
+  }
+  .more summary:focus-visible {
+    outline-offset: -4px;
+  }
+  .more ul {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0 1.125rem 1rem 2.125rem;
+    font-size: 0.9375rem;
+    list-style: disc;
+  }
+
+  .panel {
+    width: min(29rem, 100%);
+    padding: 1.5rem 1.625rem 1.625rem;
+  }
+  .panel dt {
+    font-weight: 700;
+  }
+  .more-panel {
+    margin: 1.25rem -1.625rem -1.625rem;
+  }
+  .more-panel summary,
+  .more-panel dl {
+    padding-inline: 1.625rem;
+  }
+  .more-panel dl {
+    padding-bottom: 1.25rem;
+  }
+  .question {
+    margin-inline: -1.625rem;
+  }
+  .question summary {
+    padding: 0.5625rem 1.625rem;
+    line-height: 1.35;
+  }
+  .question p {
+    padding: 0 1.625rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+  .question:last-child {
+    margin-bottom: -1.625rem;
+  }
+  .panel-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.25rem;
+    margin-top: 1.125rem;
+    padding-top: 0.9375rem;
+    border-top: var(--rule);
+    font-weight: 600;
+  }
+
+  /* ── Map along the bottom: a small copy of the street, with the scooter driving along it ── */
+  .dock {
+    position: fixed;
+    z-index: 40;
+    bottom: 1rem;
+    left: 50%;
+    display: flex;
+    gap: 0.5rem;
+    width: min(56rem, calc(100% - 2rem));
+    height: 3.375rem;
+    translate: -50% 0;
+  }
+  .ride-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    width: 5.875rem;
+    padding-left: 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-sun);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms;
+    animation: arrive 300ms both;
+  }
+  .ride-button:hover {
+    background: #ffd95c;
+  }
+  .ride-button svg {
+    width: 1rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .map {
+    --stop: 1.5rem;
+    --edge: 0.875rem;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--edge);
+    border-radius: 0.75rem;
+    background: var(--color-paper);
+  }
+  .map::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1.125rem;
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat #5a608f;
+  }
+  .map ol {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .map a {
+    position: relative;
+    display: block;
+    width: var(--stop);
+    height: 100%;
+  }
+  .map a svg {
+    position: absolute;
+    bottom: 1.125rem;
+    left: calc(50% - 0.6875rem);
+    width: 1.375rem;
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    transform-origin: 50% 100%;
+    transition: scale 200ms;
+  }
+  .map a:is([aria-current], :hover) svg {
+    scale: 1.3;
+  }
+  .map span {
+    position: absolute;
+    bottom: 3.75rem;
+    left: 50%;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% 0;
+    transition: opacity 150ms;
+  }
+  .map a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  .map-rider {
+    position: absolute;
+    z-index: 1;
+    bottom: 0.25rem;
+    left: var(--edge);
+    width: calc(100% - var(--edge) * 2 - var(--stop));
+    pointer-events: none;
+    will-change: transform;
+  }
+  .map-rider svg {
+    display: block;
+    width: 1.625rem;
+    margin-left: -0.0625rem;
+  }
+
+  /* ── All projects ── */
+  .sheet {
+    pointer-events: auto; /* it sits inside the click-through top bar */
+    width: min(45rem, calc(100% - 2rem));
+    max-height: 82vh;
+    margin: auto;
+    border: var(--rule);
+    border-radius: 0.625rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    overflow: auto;
+  }
+  .sheet::backdrop {
+    background: rgb(28 31 74 / 0.55);
+  }
+  .sheet-in {
+    padding: 1.625rem;
+  }
+  .sheet li a {
+    display: grid;
+    grid-template-columns: 1.125rem 12.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.6875rem 0.5rem;
+    border-top: 1px solid #d9dbea;
+  }
+  .sheet li a:hover {
+    background: #fff0c2;
+  }
+  .sheet i {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.1875rem;
+    border: var(--rule);
+    border-radius: 0.3125rem;
+  }
+
+  /* ── Case studies and message pages ── */
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 4.6vw, 3.75rem);
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+    line-height: 1.5;
+  }
+  .ticks {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .ticks li::marker {
+    color: var(--c);
+  }
+}
+
+/* Phones and upright tablets: the scene on top, the label underneath. */
+@media (max-width: 43.75rem), (max-aspect-ratio: 19 / 20) {
+  .street {
+    background-image: url("/street/start-tall.webp");
+  }
+  .top > nav {
+    gap: 0.375rem;
+    padding: 0.75rem;
+  }
+  .chip {
+    padding: 0.5rem 0.6875rem;
+    font-size: 0.875rem;
+  }
+  .chip-name {
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .hero {
+    padding-top: 4.875rem;
+  }
+  .hero-in {
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+  .hero-title {
+    font-size: clamp(1.5rem, 7vw, 2.75rem);
+  }
+  .stop:not(.hero) {
+    min-height: 100svh;
+    padding: 4.375rem 0.875rem 4.25rem;
+  }
+  .stop-short:not(.hero) {
+    min-height: 92svh;
+  }
+  .ride .label,
+  .ride .panel {
+    width: min(35rem, 100%);
+    margin: auto auto 0;
+  }
+  .label-to,
+  .cell {
+    padding: 0.5625rem 0.875rem 0.6875rem;
+  }
+  .label-what {
+    font-size: 1.03125rem;
+  }
+  .postmark {
+    width: 5.125rem;
+  }
+  .label-tag {
+    min-width: 5.375rem;
+    font-size: 0.90625rem;
+  }
+  .label-tag b {
+    font-size: 1.6875rem;
+  }
+  .more:not(.more-panel, .question) summary,
+  .label-link {
+    padding: 0.625rem 0.875rem;
+  }
+  .dock {
+    bottom: 0.625rem;
+    gap: 0.375rem;
+    width: calc(100% - 1.75rem);
+    height: 2.75rem;
+  }
+  .ride-button {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+  .ride-button span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .map {
+    --edge: 0.5rem;
+    --stop: calc((100vw - 5.875rem) / 23);
+  }
+  .map::before {
+    height: 1rem;
+  }
+  /* Too small to tap here, so the map only shows progress; "All projects" does the jumping. */
+  .map a {
+    visibility: hidden;
+  }
+  .map a svg {
+    visibility: visible;
+    bottom: 1rem;
+    left: 0;
+    width: var(--stop);
+    stroke-width: 2.2;
+  }
+  .map a[aria-current] svg {
+    scale: 1.45;
+  }
+  .map span {
+    display: none;
+  }
+  .map-rider {
+    bottom: 0.1875rem;
+  }
+  .map-rider svg {
+    width: 1.375rem;
+    margin-left: -0.25rem;
+  }
+  .sheet li a {
+    grid-template-columns: 1.125rem 1fr;
+  }
+  .sheet li a span {
+    grid-column: 2;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .street,
+  .dock,
+  .top {
+    display: none;
+  }
+  .stop {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+}

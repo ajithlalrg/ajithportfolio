@@ -7,8 +7,7 @@ A modern, responsive portfolio website showcasing my experience as an Engineerin
 - **React** - UI Library
 - **TypeScript** - Type Safety
 - **Tailwind CSS** - Styling
-- **Framer Motion** - Animations
-- **Lucide React** - Icons
+- **Three.js** - The 3D models on the home page (`components/kit`) and the street at `/street` (`components/street`)
 
 ## Getting Started
 

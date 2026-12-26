@@ -1,5 +1,11 @@
-// One list feeds both the visible FAQ section and the FAQPage JSON-LD, so they can't drift apart.
+// One list feeds the visible FAQ section, the FAQPage JSON-LD and /llms.txt, so they can't drift apart.
+import { projects } from "./projects";
+import { openTo } from "./site";
+
 export type Faq = { question: string; answer: string };
+
+/** "a, b and c" */
+const list = (items: string[]) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
 export function faqs(yoe: number): Faq[] {
   return [
@@ -19,12 +25,13 @@ export function faqs(yoe: number): Faq[] {
     },
     {
       question: "Which brands has Ajith Lal R worked with?",
-      answer:
-        "His project work includes Westside, Starquik, GKB Opticals, Royal Enfield, Aditya Birla Jewellery, Bridgestone, ITC Limited, Dr. Reddy's Laboratories, Garden Vareli, OMA Living, and Bekaert.",
+      // every client on the page, so the answer and the project list always agree
+      answer: `His project work includes ${list(projects.map((p) => p.client))}.`,
     },
     {
       question: "Where is Ajith Lal R based?",
-      answer: "Ajith Lal R is based in Chennai, Tamil Nadu, India, and is open to remote engagements.",
+      answer:
+        "Ajith Lal R is based in Chennai, Tamil Nadu, India (India Standard Time, UTC+5:30), and is open to remote engagements.",
     },
     {
       question: "What technologies and tools does Ajith Lal R specialize in?",
@@ -38,8 +45,7 @@ export function faqs(yoe: number): Faq[] {
     },
     {
       question: "Is Ajith Lal R available for hire?",
-      answer:
-        "Yes. Ajith Lal R is open to Engineering Manager, Technical Delivery Manager, and Frontend Architect roles — full-time, contract, or consulting — based in Chennai or remote.",
+      answer: `Yes. Ajith Lal R is open to ${openTo.roles}: ${openTo.terms}, ${openTo.places}.`,
     },
   ];
 }

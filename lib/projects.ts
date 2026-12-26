@@ -339,6 +339,58 @@ export const projects: Project[] = [
   },
 ];
 
-export const caseStudies = projects.filter(
-  (p): p is Project & { slug: string; caseStudy: CaseStudy } => Boolean(p.slug && p.caseStudy),
+export const caseStudies = projects.filter((p): p is Project & { slug: string; caseStudy: CaseStudy } =>
+  Boolean(p.slug && p.caseStudy),
 );
+
+/** A short handle for each project, in the order of the list above. */
+export const projectKeys = [
+  "westside",
+  "starquik",
+  "gkb",
+  "royal",
+  "abj",
+  "vareli",
+  "firststop",
+  "bekaert",
+  "omaliving",
+  "reddys",
+  "casa",
+  "itc",
+  "butterfly",
+] as const;
+export type ProjectKey = (typeof projectKeys)[number];
+
+/** What each project is, in one line. */
+export const projectLines: Record<ProjectKey, string> = {
+  westside: "A fashion shopping app for iOS and Android, with editions for India and the Gulf",
+  starquik: "A quick-delivery grocery app for iOS and Android, from one codebase",
+  gkb: "An online eyewear shop with lens choice, prescriptions and a store finder",
+  royal: "A global e-commerce site with 360° product views and personal accounts",
+  abj: "A jewellery savings platform with identity checks and payments",
+  vareli: "An online shop that is easy to browse and buy from on any screen",
+  firststop: "Firststop, a tyre shop and booking site rolled out across several countries",
+  bekaert: "A brand site for construction products, with case studies and enquiry forms",
+  omaliving: "A home decor shop with a large catalogue and detailed filters",
+  reddys: "A pharma ordering platform for businesses, from home page to checkout",
+  casa: "A premium brand site for booking design consultations",
+  itc: "Playful brand sites for Dark Fantasy, Yippee, Aashirvaad, B Natural and Bingo",
+  butterfly: "An online shop rebuilt from home page to checkout",
+};
+
+/** And in two words. */
+export const projectKinds: Record<ProjectKey, [string, string]> = {
+  westside: ["Mobile", "app"],
+  starquik: ["Mobile", "app"],
+  gkb: ["Online", "shop"],
+  royal: ["Online", "shop"],
+  abj: ["Savings", "platform"],
+  vareli: ["Online", "shop"],
+  firststop: ["Online", "shop"],
+  bekaert: ["Brand", "site"],
+  omaliving: ["Online", "shop"],
+  reddys: ["Ordering", "platform"],
+  casa: ["Brand", "site"],
+  itc: ["Brand", "sites"],
+  butterfly: ["Online", "shop"],
+};
