@@ -152,10 +152,123 @@ html:has(.mk) {
   text-underline-offset: 0.25em;
 }
 .mk-bar-name {
-  margin-right: auto;
   font-weight: 700;
 }
-/* On a narrow phone the four links that are left still share one line. */
+/* The radio's button, beside the name: the links keep to the right of it. These few rules are all of the radio that
+   a page carries before the button is pressed (see components/radio). The station's name, while one plays, takes the
+   empty middle of the bar, so nothing else moves. */
+.mk-radio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 0 100 auto;
+  min-width: 0;
+  margin-right: auto;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* (a finger gets more to press than the eye sees) */
+.mk-radio::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.375rem;
+}
+.mk-radio > span:first-child {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  height: 2rem;
+  padding-inline: 0.5625rem 0.6875rem;
+  border-radius: 0.375rem;
+  background: var(--ink);
+  color: #fff;
+}
+.mk-radio[data-on] > span:first-child {
+  background: var(--sun);
+  color: var(--ink);
+}
+.mk-radio i {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.875rem;
+  color: var(--sun);
+}
+.mk-radio[data-on] i {
+  color: inherit;
+}
+.mk-radio b {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  scale: 1 0.45;
+}
+.mk-radio b:nth-child(2) {
+  scale: 1 1;
+}
+.mk-radio b:nth-child(3) {
+  scale: 1 0.7;
+}
+.mk-radio-name {
+  overflow: hidden;
+  max-width: 18rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes mk-level {
+  from {
+    scale: 1 0.2;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mk-radio[data-live] b {
+    animation: mk-level 0.6s ease-in-out infinite alternate;
+  }
+  .mk-radio[data-live] b:nth-child(2) {
+    animation-duration: 0.45s;
+  }
+  .mk-radio[data-live] b:nth-child(3) {
+    animation-duration: 0.52s;
+    animation-delay: -0.3s;
+  }
+}
+/* On a phone the radio's button is its meter alone (the word is still there for whoever does not see the picture),
+   and the station's name is left to the player. */
+@media (max-width: 40rem) {
+  .mk-radio-name {
+    display: none;
+  }
+}
+@media (max-width: 29rem) {
+  .mk-bar nav {
+    gap: 0.75rem;
+  }
+  .mk-radio > span:first-child {
+    padding-inline: 0.4375rem;
+  }
+  .mk-radio > span:first-child > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* On a narrow phone the button and the four links that are left still share one line. */
+@media (max-width: 24.3rem) {
+  .mk-bar nav {
+    gap: 0.625rem;
+    padding-inline: 0.875rem;
+    font-size: 1rem;
+  }
+}
 @media (max-width: 22rem) {
   .mk-bar nav {
     gap: 0.7rem;
@@ -163,13 +276,20 @@ html:has(.mk) {
     font-size: 0.9375rem;
   }
 }
-@media (max-width: 18.75rem) {
+@media (max-width: 21rem) {
   .mk-bar nav {
     gap: 0.5rem;
-    padding-inline: 0.625rem;
     font-size: 0.875rem;
   }
 }
+@media (max-width: 19.25rem) {
+  .mk-bar nav {
+    gap: 0.5rem;
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
 
 /* ── Type ── */
 .mk-say,

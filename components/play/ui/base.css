@@ -1,0 +1,408 @@
+/*
+ * The look every screen shares. The idea: everything on screen is a courier's paperwork. Plates are cut at two corners
+ * like a label, tickets have a torn-off stub, and the display face is set wide for what shouts and narrow for what counts.
+ */
+.dl-game {
+  --ink: #0a0d1c;
+  --night: #070a18;
+  --paper: #f7f5ff;
+  --tomato: #ff4a2e;
+  --cobalt: #2b3bff;
+  --sun: #ffb800;
+  --green: #00b67a;
+  --pink: #ff2d95;
+  --cyan: #20e3ff;
+  --violet: #8a5bff;
+  --plate: rgb(10 13 28 / 0.9);
+  --plate-soft: rgb(10 13 28 / 0.74);
+  --line: rgb(247 245 255 / 0.16);
+  --display: var(--font-anybody), "Arial Black", system-ui, sans-serif;
+  --text: var(--font-barlow), system-ui, sans-serif;
+  --wide: "wdth" 150;
+  --narrow: "wdth" 70;
+  --spring: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* "hidden" can still be scrolled by the browser when something takes the focus, which would push the whole game up */
+  overflow: clip;
+  background: var(--night);
+  color: var(--paper);
+  font: 500 16px/1.4 var(--text);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+.dl-stage,
+.dl-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* one size for the whole interface: every measure below is in em, so it grows with the window */
+.dl-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: clamp(13px, 0.55vw + 0.55vh + 4px, 22px);
+  --pad: 1.25em;
+  --safe-l: max(var(--pad), env(safe-area-inset-left));
+  --safe-r: max(var(--pad), env(safe-area-inset-right));
+  --safe-t: max(var(--pad), env(safe-area-inset-top));
+  --safe-b: max(var(--pad), env(safe-area-inset-bottom));
+}
+.dl-ui *,
+.dl-ui *::before,
+.dl-ui *::after {
+  box-sizing: border-box;
+}
+:where(.dl-ui) :where(p, h1, h2, h3, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+:where(.dl-ui) :where(ul, ol) {
+  list-style: none;
+}
+:where(.dl-ui) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+:where(.dl-ui) a {
+  color: inherit;
+}
+.dl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dl-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- key caps */
+
+.dl-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 0.4em;
+  font: 800 0.9em/1 var(--display);
+  font-variation-settings: "wdth" 90;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 0.3em;
+  box-shadow:
+    0 0.18em 0 #b9b4d6,
+    0 0.18em 0 0.08em var(--ink);
+  transform: translateY(-0.08em);
+}
+.dl-key--wide {
+  font-size: 0.85em;
+  min-width: 2.2em;
+  height: 1.85em;
+  padding: 0 0.6em;
+}
+.dl-key--pad {
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow:
+    0 0.16em 0 #b07c00,
+    0 0.16em 0 0.08em var(--ink);
+}
+
+/* ------------------------------------------------------------------ plates */
+
+/* the main button: a label cut at two corners. The focused one is the selected one, for keys and gamepads alike. */
+.dl-plate {
+  --fill: var(--ink);
+  --fg: var(--paper);
+  --edge: var(--paper);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 3em;
+  padding: 0.55em 1.5em 0.55em 1.3em;
+  font: 800 1.05em/1.1 var(--display);
+  font-variation-settings: "wdth" 118;
+  letter-spacing: 0.01em;
+  color: var(--fg);
+  background: var(--edge);
+  clip-path: polygon(0.8em 0, 100% 0, 100% calc(100% - 0.8em), calc(100% - 0.8em) 100%, 0 100%, 0 0.8em);
+  text-decoration: none;
+  pointer-events: auto;
+  transition: transform 0.14s var(--out);
+  isolation: isolate;
+  outline: none;
+}
+/* the fill sits a little inside the shape, which leaves a border that follows the cut corners */
+.dl-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0.16em;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(0.72em 0, 100% 0, 100% calc(100% - 0.72em), calc(100% - 0.72em) 100%, 0 100%, 0 0.72em);
+  transition: background 0.14s;
+}
+.dl-plate--go {
+  --fill: var(--sun);
+  --fg: var(--ink);
+  --edge: var(--ink);
+  font-size: 1.35em;
+  min-height: 3.1em;
+  padding-inline: 1.8em 2.1em;
+}
+.dl-plate--danger {
+  --fill: var(--tomato);
+  --fg: var(--ink);
+  --edge: var(--ink);
+}
+.dl-plate--quiet {
+  --fill: var(--ink);
+  --edge: rgb(247 245 255 / 0.4);
+  font-size: 0.92em;
+  min-height: 2.6em;
+}
+.dl-plate:hover {
+  transform: translate(0.12em, -0.12em);
+}
+.dl-plate:focus,
+.dl-plate:focus-visible {
+  --fill: var(--paper);
+  --fg: var(--ink);
+  --edge: var(--pink);
+  transform: translate(0.18em, -0.18em);
+}
+.dl-plate--go:focus {
+  --fill: #ffd34d;
+  --edge: var(--paper);
+}
+.dl-plate--danger:focus {
+  --fill: #ff7a63;
+  --edge: var(--paper);
+}
+.dl-plate:active {
+  transform: translate(0, 0.08em);
+}
+.dl-plate:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+/* a quiet text link: underlined, and boxed when focused */
+.dl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.45em;
+  margin-left: -0.45em;
+  font-weight: 600;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.22em;
+  pointer-events: auto;
+  outline: none;
+  border-radius: 0.2em;
+}
+.dl-link:hover {
+  color: var(--sun);
+}
+.dl-link:focus {
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------- settings fields */
+
+.dl-field {
+  display: grid;
+  grid-template-columns: minmax(7.5em, 0.8fr) minmax(0, 1.6fr) 2.4em;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 2.7em;
+}
+.dl-field--segments {
+  grid-template-columns: minmax(7.5em, 0.8fr) minmax(0, 2fr);
+}
+.dl-field__label {
+  font-weight: 600;
+  text-align: left;
+}
+.dl-field__value {
+  font: 700 1.05em/1 var(--display);
+  font-variation-settings: var(--narrow);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--sun);
+}
+.dl-slider {
+  position: relative;
+  height: 2.2em;
+  cursor: ew-resize;
+  pointer-events: auto;
+  outline: none;
+  touch-action: none;
+}
+.dl-slider::before {
+  content: "";
+  position: absolute;
+  inset: 0.75em 0;
+  background: repeating-linear-gradient(100deg, rgb(247 245 255 / 0.2) 0 0.32em, transparent 0.32em 0.6em);
+  transform: skewX(-18deg);
+}
+.dl-slider__fill {
+  position: absolute;
+  inset: 0.75em 0;
+  background: repeating-linear-gradient(100deg, var(--sun) 0 0.32em, transparent 0.32em 0.6em);
+  clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
+  transform: skewX(-18deg);
+}
+.dl-slider__knob {
+  position: absolute;
+  top: 0.25em;
+  left: calc(var(--v) * (100% - 0.8em));
+  width: 0.8em;
+  height: 1.7em;
+  background: var(--paper);
+  transform: skewX(-18deg);
+  box-shadow: 0.12em 0.12em 0 var(--ink);
+}
+.dl-slider:focus .dl-slider__knob,
+.dl-slider:hover .dl-slider__knob {
+  background: var(--pink);
+  box-shadow:
+    0 0 0 0.16em var(--paper),
+    0.2em 0.2em 0 0.1em var(--ink);
+}
+.dl-toggle {
+  display: grid;
+  grid-template-columns: minmax(7.5em, 0.8fr) auto 1fr;
+  align-items: center;
+  gap: 0.9em;
+  width: 100%;
+  min-height: 2.7em;
+  text-align: left;
+  pointer-events: auto;
+  outline: none;
+}
+.dl-toggle__track {
+  position: relative;
+  width: 3.4em;
+  height: 1.5em;
+  background: rgb(247 245 255 / 0.18);
+  transform: skewX(-18deg);
+  transition: background 0.16s;
+}
+.dl-toggle__knob {
+  position: absolute;
+  inset: 0.2em auto 0.2em 0.2em;
+  width: 1.3em;
+  background: var(--paper);
+  transition: transform 0.18s var(--spring);
+}
+.dl-toggle[aria-checked="true"] .dl-toggle__track {
+  background: var(--green);
+}
+.dl-toggle[aria-checked="true"] .dl-toggle__knob {
+  transform: translateX(1.7em);
+}
+.dl-toggle__state {
+  font: 700 0.95em/1 var(--display);
+  font-variation-settings: var(--narrow);
+  color: rgb(247 245 255 / 0.7);
+}
+.dl-toggle[aria-checked="true"] .dl-toggle__state {
+  color: var(--green);
+}
+.dl-toggle:focus .dl-toggle__track,
+.dl-toggle:hover .dl-toggle__track {
+  box-shadow:
+    0 0 0 0.16em var(--ink),
+    0 0 0 0.32em var(--pink);
+}
+.dl-segments {
+  display: flex;
+  gap: 0.3em;
+}
+.dl-segment {
+  flex: 1;
+  min-height: 2.4em;
+  padding: 0.3em 0.4em;
+  font: 700 0.92em/1 var(--display);
+  font-variation-settings: "wdth" 100;
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.12);
+  transform: skewX(-12deg);
+  pointer-events: auto;
+  outline: none;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.dl-segment[aria-checked="true"] {
+  color: var(--ink);
+  background: var(--sun);
+}
+.dl-segment:focus,
+.dl-segment:hover {
+  box-shadow:
+    0 0 0 0.16em var(--ink),
+    0 0 0 0.32em var(--pink);
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------- notes */
+
+.dl-error {
+  position: absolute;
+  left: 50%;
+  bottom: var(--safe-b);
+  z-index: 90;
+  transform: translateX(-50%);
+  max-width: min(44em, 92vw);
+  padding: 0.6em 1.1em;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--tomato);
+  clip-path: polygon(0.6em 0, 100% 0, calc(100% - 0.6em) 100%, 0 100%);
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* the page's own animations are decoration: with reduced motion everything simply appears */
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui *,
+  .dl-ui *::before,
+  .dl-ui *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

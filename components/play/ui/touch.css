@@ -1,0 +1,202 @@
+/* Touch controls. Sizes are in pixels of thumb, not in the interface's em: a thumb is the same size on every phone. */
+.dl-touch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  --tb: clamp(54px, 15vmin, 74px);
+}
+/* the whole screen turns the camera; the stick's corner lies on top of it */
+.dl-lookzone {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.dl-stickzone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 42%;
+  height: 66%;
+  pointer-events: auto;
+}
+.dl-stick {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 92px);
+  top: calc(100% - env(safe-area-inset-bottom) - 96px);
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border: 3px solid rgb(247 245 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(10 13 28 / 0.32);
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.dl-stick[data-on] {
+  opacity: 1;
+}
+.dl-stick::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed rgb(247 245 255 / 0.35);
+  border-radius: 50%;
+}
+.dl-stick__knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 4px 0 rgb(7 10 24 / 0.6);
+}
+
+/* ------------------------------------------------------------------- pads */
+
+.dl-pads {
+  position: absolute;
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+  width: 0;
+  height: 0;
+}
+.dl-pad {
+  --c: var(--paper);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  width: var(--tb);
+  height: var(--tb);
+  color: var(--paper);
+  background: var(--c);
+  clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%);
+  pointer-events: auto;
+  isolation: isolate;
+  outline: none;
+}
+.dl-pad::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  background: rgb(10 13 28 / 0.78);
+  clip-path: inherit;
+}
+.dl-pad .dl-icon {
+  width: calc(var(--tb) * 0.36);
+  height: calc(var(--tb) * 0.36);
+  color: var(--c);
+}
+.dl-pad span {
+  font: 700 11px/1 var(--text);
+}
+.dl-pad[data-down] {
+  color: var(--ink);
+  transform: scale(0.94);
+}
+.dl-pad[data-down]::before {
+  background: var(--c);
+}
+.dl-pad[data-down] .dl-icon {
+  color: var(--ink);
+}
+.dl-pad[data-big] {
+  width: calc(var(--tb) * 1.32);
+  height: calc(var(--tb) * 1.32);
+}
+.dl-pad[data-big] span {
+  font-size: 13px;
+}
+.dl-pad[data-slot="a"] {
+  --c: var(--sun);
+  right: calc(var(--tb) * 0.3);
+  bottom: calc(var(--tb) * 0.4);
+}
+.dl-pad[data-slot="b"] {
+  --c: var(--tomato);
+  right: calc(var(--tb) * 1.82);
+  bottom: calc(var(--tb) * 0.28);
+}
+.dl-pad[data-slot="c"] {
+  --c: var(--cyan);
+  right: calc(var(--tb) * 1.72);
+  bottom: calc(var(--tb) * 1.48);
+}
+.dl-pad[data-slot="d"] {
+  --c: var(--pink);
+  right: calc(var(--tb) * 0.5);
+  bottom: calc(var(--tb) * 1.96);
+}
+.dl-pad[data-slot="e"] {
+  right: calc(var(--tb) * 0.24);
+  bottom: calc(var(--tb) * 3.12);
+  width: calc(var(--tb) * 0.84);
+  height: calc(var(--tb) * 0.84);
+}
+
+.dl-touch__menu {
+  position: absolute;
+  right: var(--safe-r);
+  top: var(--safe-t);
+  display: flex;
+  gap: 0.45em;
+}
+.dl-chip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--paper);
+  background: var(--plate);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  pointer-events: auto;
+  outline: none;
+}
+.dl-chip .dl-icon {
+  width: 20px;
+  height: 20px;
+}
+.dl-chip:active {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.dl-turn {
+  position: absolute;
+  left: 50%;
+  top: 32.6%;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: max-content;
+  max-width: 92vw;
+  padding: 0.35em 1em;
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  clip-path: polygon(0.5em 0, 100% 0, calc(100% - 0.5em) 100%, 0 100%);
+  translate: -50% 0;
+  animation: dl-tag 7s var(--out) both;
+}
+/* while playing it keeps under the ticket, which on a short phone reaches further down */
+.dl-hud ~ .dl-turn {
+  top: max(32.6%, 268px);
+}
+/* not over a menu, a card or the failed panel: it waits unseen, and its time runs on */
+.dl-turn[data-off] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui .dl-turn {
+    animation: dl-tag 7s step-end both !important;
+  }
+}

@@ -12,7 +12,7 @@ export const siteDescription =
  * When the words on a page last changed, which is not when the site was last deployed. The date is shown on the page
  * and given to search engines, so change it only when the content changes.
  */
-export const updated = { home: "2026-12-24", work: "2026-12-24", resume: "2026-05-31" };
+export const updated = { home: "2027-01-02", work: "2026-12-24", play: "2027-01-02", resume: "2026-05-31" };
 export const published = { home: "2025-12-31", work: "2026-10-31" };
 
 /**

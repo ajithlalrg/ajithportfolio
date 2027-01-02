@@ -1,0 +1,1936 @@
+/* The HUD: plates of ink over the picture, so they read over a bright noon and a dark night alike. */
+.dl-hud {
+  position: absolute;
+  inset: 0;
+  /* above the touch areas: the HUD lets touches through, except on its own buttons (the prompt, "skip") */
+  z-index: 2;
+  pointer-events: none;
+  --hurt: 0;
+  --map: 12.5em;
+  transition: opacity 0.2s;
+}
+.dl-hud[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+}
+.dl-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  transition: opacity 0.3s;
+}
+.dl-corner--tl {
+  left: var(--safe-l);
+  top: var(--safe-t);
+  align-items: flex-start;
+  /* never under the boss bar, which is 22em wide in the middle */
+  width: min(25em, calc(50vw - 11.8em - var(--safe-l)));
+}
+.dl-corner--tc {
+  left: 50%;
+  top: var(--safe-t);
+  transform: translateX(-50%);
+  align-items: center;
+}
+.dl-corner--tr {
+  right: var(--safe-r);
+  top: var(--safe-t);
+  align-items: flex-end;
+}
+.dl-corner--bl {
+  left: calc(var(--safe-l) + var(--map) + 0.9em);
+  bottom: var(--safe-b);
+  align-items: flex-start;
+}
+.dl-corner--br {
+  right: var(--safe-r);
+  bottom: var(--safe-b);
+  align-items: flex-end;
+}
+.dl-corner--bc {
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  align-items: center;
+  width: min(46em, 64vw);
+  gap: 0.9em;
+}
+/* during a cutscene only the speech stays */
+.dl-hud[data-cine] .dl-corner:not(.dl-corner--bc),
+.dl-hud[data-cine] .dl-mapframe,
+.dl-hud[data-cine] .dl-banner,
+.dl-hud[data-cine] .dl-radio,
+.dl-hud[data-cine] .dl-fps,
+.dl-hud[data-cine] .dl-prompt {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------- small map */
+
+.dl-mapframe {
+  position: absolute;
+  left: var(--safe-l);
+  bottom: var(--safe-b);
+  width: var(--map);
+  height: var(--map);
+  padding: 0.22em;
+  background: linear-gradient(135deg, var(--sun) 0 38%, var(--tomato) 62% 100%);
+  clip-path: polygon(1.3em 0, 100% 0, 100% calc(100% - 1.3em), calc(100% - 1.3em) 100%, 0 100%, 0 1.3em);
+  transition: opacity 0.3s;
+}
+.dl-mapframe__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #111631;
+  clip-path: polygon(1.2em 0, 100% 0, 100% calc(100% - 1.2em), calc(100% - 1.2em) 100%, 0 100%, 0 1.2em);
+}
+
+/* ------------------------------------------------------------ the job ticket */
+
+.dl-job {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  width: 100%;
+}
+.dl-ticket {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  width: fit-content;
+  filter: drop-shadow(0.22em 0.22em 0 rgb(7 10 24 / 0.55));
+  animation: dl-ticket-in 0.5s var(--spring) both;
+}
+.dl-ticket[data-leaving] {
+  animation: dl-ticket-out 0.26s ease-in both;
+}
+.dl-ticket__stub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9em;
+  color: var(--ink);
+  background: var(--sun);
+  font-size: 1.1em;
+  /* the two bites where the stub tears off */
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, transparent 0.32em, #000 0.34em) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 0.32em, #000 0.34em) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, transparent 0.32em, #000 0.34em) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 0.32em, #000 0.34em) bottom / 100% 51% no-repeat;
+}
+.dl-ticket__stub::after {
+  content: "";
+  position: absolute;
+  inset: 0.5em 0 0.5em auto;
+  border-right: 0.13em dashed rgb(10 13 28 / 0.55);
+}
+.dl-ticket__body {
+  position: relative;
+  min-width: 0;
+  padding: 0.6em 1.5em 0.65em 0.95em;
+  background: var(--plate);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.8em), calc(100% - 0.8em) 100%, 0 100%);
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent 0.32em, #000 0.34em) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 0.32em, #000 0.34em) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent 0.32em, #000 0.34em) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent 0.32em, #000 0.34em) bottom / 100% 51% no-repeat;
+}
+/* a sheen runs over a new ticket once, so the eye catches the change */
+.dl-ticket__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(247 245 255 / 0.5) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: dl-sheen 0.7s 0.25s ease-out both;
+}
+.dl-ticket__text {
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.dl-ticket__sub {
+  margin-top: 0.15em;
+  font-size: 0.92em;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: rgb(247 245 255 / 0.8);
+}
+.dl-progress {
+  display: grid;
+  grid-template-columns: auto minmax(5em, 9em) auto;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.3em 0.9em 0.3em 0.7em;
+  background: var(--plate);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6em) 100%, 0 100%);
+}
+.dl-progress__label {
+  font-size: 0.88em;
+  font-weight: 600;
+}
+.dl-progress__bar {
+  position: relative;
+  height: 0.6em;
+  background: repeating-linear-gradient(100deg, rgb(247 245 255 / 0.22) 0 0.3em, transparent 0.3em 0.5em);
+  transform: skewX(-18deg);
+}
+.dl-progress__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(100deg, var(--cyan) 0 0.3em, transparent 0.3em 0.5em);
+  clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0);
+  transition: clip-path 0.3s var(--out);
+}
+.dl-progress__count {
+  font: 800 1.05em/1 var(--display);
+  font-variation-settings: var(--narrow);
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+.dl-progress__count small {
+  font-size: 0.8em;
+  color: rgb(247 245 255 / 0.7);
+}
+
+/* ------------------------------------------------------------------- timer */
+
+.dl-timer {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 8.2em;
+  padding: 0.3em 1.5em 0.35em;
+  background: var(--plate);
+  clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%);
+  border-bottom: 0.22em solid var(--sun);
+}
+.dl-timer[data-on] {
+  display: flex;
+  animation: dl-drop-in 0.4s var(--spring) both;
+}
+.dl-timer__label {
+  font-size: 0.86em;
+  font-weight: 600;
+  color: rgb(247 245 255 / 0.8);
+}
+.dl-timer__digits {
+  font: 800 2.5em/0.95 var(--display);
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.dl-timer[data-danger] {
+  background: var(--tomato);
+  border-bottom-color: var(--paper);
+  color: var(--ink);
+  animation:
+    dl-drop-in 0.4s var(--spring) both,
+    dl-alarm 0.5s 0.4s ease-in-out infinite;
+}
+.dl-timer[data-danger] .dl-timer__label {
+  color: var(--ink);
+}
+
+.dl-boss {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  width: min(22em, 50vw);
+  animation: dl-drop-in 0.5s var(--spring) both;
+}
+.dl-boss__name {
+  padding: 0.12em 0.9em;
+  font: 800 0.95em/1.3 var(--display);
+  font-variation-settings: "wdth" 125;
+  color: var(--ink);
+  background: var(--pink);
+  clip-path: polygon(0.5em 0, 100% 0, calc(100% - 0.5em) 100%, 0 100%);
+}
+.dl-boss__bar {
+  width: 100%;
+  height: 1em;
+  padding: 0.16em;
+  background: var(--ink);
+  transform: skewX(-18deg);
+}
+.dl-boss__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--tomato));
+  transform: scaleX(var(--v));
+  transform-origin: left;
+  transition: transform 0.25s var(--out);
+}
+
+/* ----------------------------------------------------------- heat beacons */
+
+.dl-heat {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  max-height: 0;
+  margin-bottom: -0.55em;
+  opacity: 0;
+  transform: translateX(1.5em);
+  transition:
+    max-height 0.3s,
+    margin 0.3s,
+    opacity 0.25s,
+    transform 0.35s var(--spring);
+}
+.dl-heat[data-on] {
+  max-height: 2.6em;
+  margin-bottom: 0;
+  opacity: 1;
+  transform: none;
+}
+.dl-heat__word {
+  padding: 0.18em 0.7em;
+  font: 800 0.88em/1.2 var(--display);
+  font-variation-settings: "wdth" 120;
+  color: var(--ink);
+  background: var(--paper);
+  clip-path: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
+}
+.dl-heat[data-hot] .dl-heat__word {
+  background: var(--tomato);
+}
+.dl-heat__row {
+  display: flex;
+  gap: 0.28em;
+  padding: 0.25em 0.45em;
+  background: var(--plate);
+  transform: skewX(-18deg);
+}
+.dl-beacon {
+  position: relative;
+  width: 1.55em;
+  height: 1.25em;
+  background: rgb(247 245 255 / 0.16);
+  overflow: hidden;
+}
+.dl-beacon span {
+  position: absolute;
+  inset: 0;
+  background: var(--tomato);
+  transform: scaleX(clamp(0, calc(var(--h, 0) - var(--i)), 1));
+  transform-origin: left;
+}
+.dl-heat[data-hot] .dl-beacon span {
+  animation: dl-beacon 0.7s steps(1) infinite;
+  animation-delay: calc(var(--i) * -0.35s);
+}
+.dl-heat__lights {
+  position: relative;
+  display: block;
+}
+/* out of sight: the lights stop chasing each other and only blink, and a line runs down with the search */
+.dl-heat[data-search] .dl-heat__word {
+  background: var(--sun);
+}
+.dl-heat[data-search] .dl-beacon span {
+  background: var(--sun);
+  animation: dl-search 0.9s steps(1) infinite;
+}
+.dl-heat__search {
+  position: absolute;
+  inset: calc(100% + 0.2em) 0.25em auto 0.1em;
+  height: 0.32em;
+  background: rgb(10 13 28 / 0.85);
+  transform: skewX(-18deg);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dl-heat[data-search] .dl-heat__search {
+  opacity: 1;
+}
+.dl-heat__search span {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+  transform: scaleX(var(--s, 0));
+  transform-origin: left;
+}
+.dl-heat[data-search] {
+  margin-bottom: 0.4em;
+}
+
+/* in sight of them: red and blue wash in from the sides in turn, softly, like light bars somewhere behind */
+.dl-chase {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.dl-chase[data-on] {
+  opacity: 1;
+}
+.dl-chase::before,
+.dl-chase::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.dl-chase::before {
+  background:
+    radial-gradient(ellipse 34% 95% at 0 50%, rgb(255 43 43 / 0.42), transparent 72%),
+    radial-gradient(ellipse 34% 95% at 100% 50%, rgb(43 107 255 / 0.46), transparent 72%);
+}
+.dl-chase::after {
+  background:
+    radial-gradient(ellipse 34% 95% at 0 50%, rgb(43 107 255 / 0.46), transparent 72%),
+    radial-gradient(ellipse 34% 95% at 100% 50%, rgb(255 43 43 / 0.42), transparent 72%);
+}
+.dl-chase[data-on]::before {
+  animation: dl-wash 1.3s ease-in-out infinite;
+}
+.dl-chase[data-on]::after {
+  animation: dl-wash 1.3s -0.65s ease-in-out infinite;
+}
+.dl-hud[data-cine] .dl-chase,
+.dl-hud[data-cine] .dl-flow {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------- flow */
+
+/* the style chain: the multiplier on an amber stub, the points beside it, and the line that runs down under both */
+.dl-flow {
+  position: absolute;
+  right: var(--safe-r);
+  top: 47%;
+  display: none;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 10.5em;
+  filter: drop-shadow(0.22em 0.22em 0 rgb(7 10 24 / 0.55));
+  transform: rotate(-3deg);
+  transform-origin: right center;
+  transition: opacity 0.3s;
+}
+.dl-flow[data-on] {
+  display: grid;
+  animation: dl-flow-in 0.4s var(--spring) both;
+}
+.dl-flow[data-leaving] {
+  animation: dl-flow-out 0.32s ease-in both;
+}
+.dl-flow__mult {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  min-width: 2.1em;
+  padding: 0 0.32em 0 0.42em;
+  font: 900 2.3em/1 var(--display);
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0.32em 0, 100% 0, 100% 100%, 0 100%, 0 0.32em);
+  animation: dl-pop 0.4s var(--spring) both;
+}
+.dl-flow__mult small {
+  font-size: 0.55em;
+  font-variation-settings: "wdth" 100;
+}
+.dl-flow__body {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.7em;
+  padding: 0.3em 0.9em 0.35em 0.7em;
+  background: var(--plate);
+}
+.dl-flow__word {
+  font: 800 0.78em/1.2 var(--display);
+  font-variation-settings: "wdth" 125;
+  text-transform: uppercase;
+  color: var(--sun);
+}
+.dl-flow__points {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: end;
+  font: 800 1.9em/1 var(--display);
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  animation: dl-flow-tick 0.28s var(--out) both;
+}
+.dl-flow__last {
+  font-size: 0.86em;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cyan);
+  animation: dl-rise 0.3s var(--out) both;
+}
+.dl-flow__bar {
+  grid-column: 1 / -1;
+  height: 0.5em;
+  background: rgb(10 13 28 / 0.9);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.42em) 100%, 0 100%);
+}
+.dl-flow__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tomato), var(--sun) 45%);
+  transform: scaleX(var(--v, 0));
+  transform-origin: left;
+}
+.dl-flow[data-low] .dl-flow__bar span {
+  background: var(--tomato);
+  animation: dl-blink 0.3s steps(1) infinite;
+}
+
+/* ------------------------------------------------------- credits and clock */
+
+.dl-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3em;
+}
+.dl-wallet {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 0.28em 0.9em 0.28em 1.5em;
+  background: var(--plate);
+  clip-path: polygon(0.9em 0, 100% 0, 100% 100%, 0 100%);
+}
+.dl-wallet .dl-icon {
+  align-self: center;
+  color: var(--sun);
+}
+.dl-wallet__sum {
+  font: 800 1.6em/1 var(--display);
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.dl-wallet small {
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--sun);
+}
+.dl-wallet[data-up] .dl-wallet__sum {
+  color: var(--sun);
+}
+.dl-wallet[data-up] .dl-icon {
+  animation: dl-spin 0.5s linear infinite;
+}
+.dl-where {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0.9em 0.2em 1.3em;
+  font-size: 0.92em;
+  font-weight: 600;
+  background: var(--plate-soft);
+  clip-path: polygon(0.7em 0, 100% 0, 100% 100%, 0 100%);
+}
+.dl-where__clock {
+  font: 700 1.08em/1 var(--display);
+  font-variation-settings: "wdth" 85;
+  font-variant-numeric: tabular-nums;
+}
+.dl-where .dl-icon {
+  color: var(--sun);
+}
+.dl-where__district {
+  padding-left: 0.55em;
+  border-left: 0.12em solid var(--line);
+}
+
+/* ------------------------------------------------------------------ toasts */
+
+.dl-toasts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+/* the big tape runs right through here: the notes step down under it while it is up */
+.dl-hud:has(.dl-banner--shipped, .dl-banner--failed) .dl-toasts {
+  margin-top: 9.5em;
+}
+.dl-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  max-width: min(19em, 60vw);
+  padding: 0.32em 0.9em 0.32em 0.4em;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--plate);
+  border-right: 0.25em solid var(--cyan);
+  clip-path: polygon(0.7em 0, 100% 0, 100% 100%, 0 100%);
+  animation: dl-toast-in 0.4s var(--spring) both;
+}
+.dl-toast__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  margin-left: 0.5em;
+  color: var(--cyan);
+}
+
+/* ----------------------------------------------------------------- banners */
+
+.dl-banner {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  width: max-content;
+  max-width: 94vw;
+  transform: translateX(-50%);
+  text-align: center;
+  transition: opacity 0.3s;
+}
+.dl-banner[data-leaving] {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.dl-banner__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 1;
+  text-wrap: balance;
+}
+.dl-banner__band {
+  display: none;
+}
+.dl-banner__sub {
+  font-weight: 700;
+}
+
+/* shipped: the stamp comes down on a strip of tape that runs the width of the screen */
+.dl-banner--shipped {
+  top: 21%;
+  width: 100vw;
+  max-width: none;
+  gap: 0;
+  transform: translateX(-50%) rotate(-3deg);
+}
+.dl-banner--shipped .dl-banner__title,
+.dl-banner--failed .dl-banner__title {
+  position: relative;
+  isolation: isolate;
+  padding: 0.16em 0;
+  text-transform: uppercase;
+  font-variation-settings: var(--wide);
+}
+/* the tape lies behind the words, and far past both edges of the screen */
+.dl-banner--shipped .dl-banner__title::before,
+.dl-banner--failed .dl-banner__title::before {
+  content: "";
+  position: absolute;
+  left: -100vw;
+  right: -100vw;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  box-shadow: 0 0.09em 0 rgb(7 10 24 / 0.45);
+  animation: dl-tape 0.42s var(--out) both;
+}
+.dl-banner--shipped .dl-banner__title {
+  font-size: min(5.6em, 13vw);
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+.dl-banner--shipped .dl-banner__title::before {
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 0.25em, transparent 0.25em 0.5em) top / 100% 0.09em no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 0.25em, transparent 0.25em 0.5em) bottom / 100% 0.09em no-repeat,
+    var(--green);
+  transform-origin: left;
+}
+.dl-banner--shipped .dl-banner__title span {
+  text-shadow:
+    0.035em 0.035em 0 var(--ink),
+    0.07em 0.07em 0 var(--ink),
+    0.105em 0.105em 0 var(--ink);
+  animation: dl-stamp 0.55s 0.16s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+.dl-banner--shipped .dl-banner__sub {
+  position: relative;
+  margin-top: 0.7em;
+  padding: 0.3em 1.3em;
+  font-size: 1.3em;
+  color: var(--ink);
+  background: var(--paper);
+  clip-path: polygon(0.6em 0, 100% 0, calc(100% - 0.6em) 100%, 0 100%);
+  animation: dl-rise 0.45s 0.5s var(--spring) both;
+}
+.dl-banner__burst {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+}
+.dl-banner__burst i {
+  position: absolute;
+  width: 0.9em;
+  height: 0.5em;
+  background: var(--sun);
+  --a: calc(var(--i) * 20deg + 8deg);
+  --d: calc(11em + mod(var(--i), 4) * 3.2em);
+  opacity: 0;
+  animation: dl-confetti 1.25s 0.3s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+.dl-banner__burst i:nth-child(4n + 1) {
+  background: var(--pink);
+}
+.dl-banner__burst i:nth-child(4n + 2) {
+  background: var(--cyan);
+  width: 0.55em;
+  height: 0.55em;
+}
+.dl-banner__burst i:nth-child(4n + 3) {
+  background: var(--paper);
+}
+
+/* failed: the tape runs back the other way and the words shudder */
+.dl-banner--failed {
+  top: 22%;
+  width: 100vw;
+  max-width: none;
+  gap: 0;
+  transform: translateX(-50%) rotate(2deg);
+}
+.dl-banner--failed .dl-banner__title {
+  font-size: min(4.4em, 10.5vw);
+  color: var(--ink);
+}
+.dl-banner--failed .dl-banner__title::before {
+  background: repeating-linear-gradient(-55deg, var(--tomato) 0 0.36em, #ef3c20 0.36em 0.72em);
+  transform-origin: right;
+}
+.dl-banner--failed .dl-banner__title span {
+  text-shadow: 0.035em 0.035em 0 rgb(247 245 255 / 0.6);
+  animation: dl-shudder 0.55s 0.12s steps(1) both;
+}
+.dl-banner--failed .dl-banner__sub {
+  position: relative;
+  margin-top: 0.7em;
+  padding: 0.3em 1.3em;
+  font-size: 1.2em;
+  color: var(--paper);
+  background: var(--ink);
+  clip-path: polygon(0.6em 0, 100% 0, calc(100% - 0.6em) 100%, 0 100%);
+  animation: dl-rise 0.4s 0.45s var(--out) both;
+}
+
+/* a district: quiet and wide, like the name plate of a street */
+.dl-banner--district {
+  top: 15%;
+  gap: 0.35em;
+}
+.dl-banner--district .dl-banner__title {
+  padding: 0.28em 1.4em 0.3em 1.1em;
+  font-size: min(2.3em, 7vw);
+  font-variation-settings: var(--wide);
+  color: var(--paper);
+  background: var(--plate);
+  border-left: 0.3em solid var(--sun);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+  animation: dl-unroll 0.6s var(--out) both;
+}
+.dl-banner--district .dl-icon {
+  width: 0.8em;
+  height: 0.8em;
+  color: var(--sun);
+}
+.dl-banner--district .dl-banner__sub {
+  padding: 0.1em 0.8em;
+  font-size: 0.95em;
+  background: var(--plate-soft);
+  animation: dl-rise 0.4s 0.3s var(--out) both;
+}
+
+/* a stunt: a yellow shout off to the side, so it never hides the road */
+.dl-banner--stunt {
+  left: auto;
+  right: 7%;
+  top: 30%;
+  align-items: flex-end;
+  transform: rotate(-6deg);
+  gap: 0.2em;
+}
+.dl-banner--stunt .dl-banner__title {
+  padding: 0.22em 0.9em;
+  font-size: min(2em, 6.5vw);
+  font-variation-settings: "wdth" 130;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0.6em 0, 100% 0, calc(100% - 0.6em) 100%, 0 100%);
+  box-shadow: 0.25em 0.25em 0 var(--ink);
+  animation: dl-pop 0.4s var(--spring) both;
+}
+.dl-banner--stunt .dl-icon {
+  width: 0.85em;
+  height: 0.85em;
+}
+.dl-banner--stunt .dl-banner__sub {
+  padding: 0.1em 0.8em;
+  font: 800 1.5em/1.2 var(--display);
+  font-variation-settings: var(--narrow);
+  color: var(--sun);
+  background: var(--ink);
+  transform: translateX(-0.6em);
+  animation: dl-pop 0.4s 0.12s var(--spring) both;
+}
+
+/* information: a plain label that drops in */
+.dl-banner--info {
+  top: 14%;
+  gap: 0.3em;
+}
+.dl-banner--info .dl-banner__title {
+  padding: 0.4em 1.3em 0.4em 1em;
+  font-size: min(1.45em, 5vw);
+  font-weight: 800;
+  font-variation-settings: "wdth" 105;
+  color: var(--paper);
+  background: var(--plate);
+  border-bottom: 0.2em solid var(--cyan);
+  clip-path: polygon(0.7em 0, 100% 0, 100% calc(100% - 0.7em), calc(100% - 0.7em) 100%, 0 100%, 0 0.7em);
+  animation: dl-drop-in 0.45s var(--spring) both;
+}
+.dl-banner--info .dl-icon {
+  color: var(--cyan);
+}
+.dl-banner--info .dl-banner__sub {
+  padding: 0.12em 0.9em;
+  font-size: 1em;
+  font-weight: 600;
+  background: var(--plate-soft);
+  animation: dl-rise 0.35s 0.2s var(--out) both;
+}
+
+/* heat: a light bar flashes over the words */
+.dl-banner--heat {
+  top: 15%;
+  gap: 0;
+}
+.dl-banner--heat .dl-banner__band {
+  display: block;
+  width: 100%;
+  min-width: 14em;
+  height: 0.9em;
+  background: linear-gradient(90deg, #ff2b2b 0 50%, #2b6bff 50% 100%);
+  animation:
+    dl-unroll 0.3s var(--out) both,
+    dl-lightbar 0.36s steps(1) 0.1s 7;
+}
+.dl-banner--heat .dl-banner__title {
+  width: 100%;
+  padding: 0.3em 1.2em 0.35em;
+  font-size: min(2em, 6.5vw);
+  font-variation-settings: "wdth" 130;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  animation: dl-unroll 0.3s var(--out) both;
+}
+.dl-banner--heat .dl-icon {
+  width: 0.8em;
+  height: 0.8em;
+  color: var(--tomato);
+}
+.dl-banner--heat .dl-banner__sub {
+  width: 100%;
+  padding: 0.2em 1em;
+  color: var(--ink);
+  background: var(--paper);
+  animation: dl-unroll 0.3s 0.08s var(--out) both;
+}
+
+/* unlock: a pink plate flips over */
+.dl-banner--unlock {
+  top: 16%;
+  gap: 0.3em;
+  perspective: 40em;
+}
+.dl-banner--unlock .dl-banner__title {
+  position: relative;
+  padding: 0.32em 1.3em 0.34em 1em;
+  font-size: min(1.9em, 6vw);
+  font-variation-settings: "wdth" 125;
+  color: var(--ink);
+  background: var(--pink);
+  clip-path: polygon(0.7em 0, 100% 0, 100% calc(100% - 0.7em), calc(100% - 0.7em) 100%, 0 100%, 0 0.7em);
+  overflow: hidden;
+  transform-origin: 50% 0;
+  animation: dl-flip 0.55s var(--spring) both;
+}
+.dl-banner--unlock .dl-banner__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(247 245 255 / 0.7) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: dl-sheen 0.7s 0.4s ease-out both;
+}
+.dl-banner--unlock .dl-icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+.dl-banner--unlock .dl-banner__sub {
+  padding: 0.14em 0.9em;
+  background: var(--plate);
+  animation: dl-rise 0.4s 0.35s var(--out) both;
+}
+
+/* under a boss bar there is no room for them, and during a chat the speech bubble has the middle of the screen */
+.dl-hud:has(.dl-boss) :is(.dl-banner--district, .dl-banner--info, .dl-banner--heat, .dl-banner--unlock) {
+  top: 25%;
+}
+.dl-hud:has(.dl-talk[data-on]:not([data-small])) .dl-banner--district {
+  opacity: 0;
+}
+/* where the top of the screen is already full (a phone either way up), the smaller banners come in lower */
+@media (max-height: 520px) {
+  .dl-banner--district,
+  .dl-banner--info,
+  .dl-banner--heat,
+  .dl-banner--unlock {
+    top: 37%;
+  }
+  .dl-banner--district .dl-banner__title,
+  .dl-banner--heat .dl-banner__title {
+    font-size: min(1.45em, 5vw);
+  }
+  .dl-banner--heat .dl-banner__band {
+    height: 0.6em;
+    min-width: 0;
+  }
+  .dl-hud:has(.dl-boss) :is(.dl-banner--district, .dl-banner--info, .dl-banner--heat, .dl-banner--unlock) {
+    top: 37%;
+  }
+  .dl-banner--shipped,
+  .dl-banner--failed {
+    top: 33%;
+  }
+  /* no room under the tape either: the notes wait until it has gone */
+  .dl-hud:has(.dl-banner--shipped, .dl-banner--failed) .dl-toasts {
+    opacity: 0;
+  }
+}
+@media (orientation: portrait) {
+  .dl-hud[data-touch] .dl-banner {
+    top: 36%;
+  }
+  .dl-hud[data-touch] .dl-banner--stunt {
+    top: 44%;
+  }
+  .dl-hud[data-touch] .dl-banner--district .dl-banner__title {
+    font-size: min(1.6em, 6vw);
+  }
+}
+
+/* ------------------------------------------------------ prompt and speech */
+
+.dl-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.45em 1.3em 0.45em 0.8em;
+  font-size: 1.15em;
+  font-weight: 700;
+  background: var(--plate);
+  clip-path: polygon(0.7em 0, 100% 0, 100% calc(100% - 0.7em), calc(100% - 0.7em) 100%, 0 100%, 0 0.7em);
+  animation: dl-pop 0.3s var(--spring) both;
+  transition: opacity 0.15s;
+}
+.dl-prompt[data-leaving] {
+  opacity: 0;
+}
+.dl-prompt .dl-key {
+  animation: dl-nudge 1.1s ease-in-out infinite;
+}
+.dl-prompt--touch {
+  min-height: 3.4em;
+  padding: 0.5em 1.5em 0.5em 1.1em;
+  font-size: 1.2em;
+  color: var(--ink);
+  background: var(--sun);
+  pointer-events: auto;
+}
+.dl-prompt--touch:active {
+  background: var(--paper);
+}
+.dl-says {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 1px;
+}
+.dl-subtitle {
+  position: relative;
+  max-width: 100%;
+  padding: 0.55em 1.3em 0.6em;
+  font-size: 1.28em;
+  font-weight: 500;
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--plate);
+  border-bottom: 0.18em solid var(--sun);
+  animation: dl-rise 0.25s var(--out) both;
+  transition: opacity 0.2s;
+}
+.dl-subtitle[data-leaving] {
+  opacity: 0;
+}
+.dl-subtitle__who {
+  position: absolute;
+  left: -0.5em;
+  bottom: calc(100% - 0.35em);
+  padding: 0.12em 0.9em;
+  font: 800 0.8em/1.3 var(--display);
+  font-variation-settings: "wdth" 120;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- bars */
+
+.dl-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  --c: var(--green);
+}
+.dl-bar .dl-icon {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.22em;
+  color: var(--ink);
+  background: var(--c);
+  clip-path: polygon(0.35em 0, 100% 0, 100% calc(100% - 0.35em), calc(100% - 0.35em) 100%, 0 100%, 0 0.35em);
+}
+.dl-bar__track {
+  position: relative;
+  width: 11em;
+  height: 0.95em;
+  padding: 0.16em;
+  background: var(--plate);
+  transform: skewX(-18deg);
+}
+.dl-bar__track span {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  transform: scaleX(var(--v, 1));
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+.dl-bar__num {
+  min-width: 1.8em;
+  font: 800 1.15em/1 var(--display);
+  font-variation-settings: var(--narrow);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0.06em 0.06em 0 var(--ink),
+    -0.04em -0.04em 0 var(--ink),
+    0.06em -0.04em 0 var(--ink),
+    -0.04em 0.06em 0 var(--ink);
+}
+.dl-vitals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.dl-bar--armor {
+  --c: var(--cyan);
+  visibility: hidden;
+}
+.dl-bar--armor[data-on] {
+  visibility: visible;
+}
+.dl-bar--armor .dl-bar__track {
+  height: 0.7em;
+  width: 8.5em;
+}
+.dl-hud[data-low] .dl-bar--health {
+  --c: var(--tomato);
+  animation: dl-alarm 0.6s ease-in-out infinite;
+}
+
+/* on foot: thruster fuel and the blaster */
+.dl-footkit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4em;
+}
+.dl-hud[data-mode="vehicle"] .dl-footkit,
+.dl-hud[data-mode="foot"] .dl-dials {
+  display: none;
+}
+.dl-bar--fuel {
+  --c: var(--violet);
+  display: none;
+  flex-direction: row-reverse;
+}
+.dl-bar--fuel[data-on] {
+  display: flex;
+}
+.dl-bar--fuel .dl-bar__track span {
+  transform-origin: right;
+}
+.dl-weapon {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.4em 1em 0.55em 1.4em;
+  background: var(--plate);
+  clip-path: polygon(0.9em 0, 100% 0, 100% 100%, 0 100%);
+  opacity: 0.6;
+}
+.dl-weapon[data-on] {
+  display: flex;
+}
+.dl-weapon[data-ready] {
+  opacity: 1;
+}
+.dl-weapon .dl-icon {
+  width: 1.6em;
+  height: 1.6em;
+  color: var(--cyan);
+}
+.dl-weapon__name {
+  font: 800 1em/1 var(--display);
+  font-variation-settings: "wdth" 110;
+}
+.dl-weapon__heat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.22em;
+  background: rgb(247 245 255 / 0.18);
+}
+.dl-weapon__heat span {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+  transform: scaleX(var(--v, 0));
+  transform-origin: left;
+}
+.dl-weapon[data-hot] .dl-weapon__heat span {
+  background: var(--tomato);
+}
+.dl-weapon[data-hot] .dl-icon {
+  color: var(--tomato);
+}
+
+/* ------------------------------------------------------------------ dials */
+
+.dl-dials {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35em;
+  min-width: 15.5em;
+  padding: 0.55em 1em 0.7em 2.2em;
+  background: var(--plate);
+  clip-path: polygon(1.6em 0, 100% 0, 100% 100%, 0 100%);
+}
+.dl-dials__name {
+  position: absolute;
+  right: 0;
+  top: 0;
+  max-width: 70%;
+  padding: 0.1em 0.8em 0.1em 1.1em;
+  overflow: hidden;
+  font: 800 0.85em/1.4 var(--display);
+  font-variation-settings: "wdth" 115;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0.6em 0, 100% 0, 100% 100%, 0 100%);
+  animation: dl-flash-tag 1.6s ease-out both;
+}
+.dl-dials__name:empty {
+  display: none;
+}
+.dl-dials__main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 0.7em;
+}
+.dl-dials__gear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.15em 0.6em 0.2em;
+  border: 0.14em solid var(--sun);
+  transform: skewX(-10deg);
+}
+.dl-dials__gear small {
+  font-size: 0.82em;
+  line-height: 1.1;
+  font-weight: 700;
+  color: rgb(247 245 255 / 0.75);
+}
+.dl-dials__gear b {
+  font: 900 1.7em/0.95 var(--display);
+  font-variation-settings: "wdth" 100;
+  color: var(--sun);
+}
+.dl-dials__speed {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+.dl-dials__speed b {
+  min-width: 2.2ch;
+  font: 900 4.3em/0.8 var(--display);
+  font-variation-settings: "wdth" 88;
+  font-variant-numeric: tabular-nums;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+.dl-dials__speed small {
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--sun);
+}
+.dl-rev {
+  position: relative;
+  height: 0.85em;
+  background: repeating-linear-gradient(90deg, rgb(247 245 255 / 0.18) 0 0.42em, transparent 0.42em 0.62em);
+  transform: skewX(-18deg);
+}
+.dl-rev span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--cyan) 0 55%, var(--sun) 55% 82%, var(--tomato) 82% 100%);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 0.42em, transparent 0.42em 0.62em);
+  mask: repeating-linear-gradient(90deg, #000 0 0.42em, transparent 0.42em 0.62em);
+  clip-path: inset(0 calc((1 - var(--v, 0)) * 100%) 0 0);
+}
+.dl-rev[data-red] span {
+  animation: dl-blink 0.16s steps(1) infinite;
+}
+.dl-dials__tanks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28em;
+  margin-top: 0.15em;
+}
+.dl-dials .dl-bar .dl-icon {
+  width: 1.15em;
+  height: 1.15em;
+  padding: 0;
+  color: var(--c);
+  background: none;
+  clip-path: none;
+}
+.dl-dials .dl-bar__track {
+  flex: 1;
+  width: auto;
+  height: 0.6em;
+  padding: 0;
+  background: rgb(247 245 255 / 0.18);
+}
+.dl-bar--boost {
+  --c: var(--cyan);
+}
+.dl-bar--boost[data-empty] {
+  --c: rgb(247 245 255 / 0.45);
+}
+.dl-bar--damage {
+  --c: var(--green);
+  display: none;
+}
+.dl-bar--damage[data-on] {
+  display: flex;
+}
+.dl-bar--damage[data-bad] {
+  --c: var(--tomato);
+  animation: dl-blink 0.5s steps(1) infinite;
+}
+
+/* the station's name, for a few seconds after it changes */
+.dl-radio {
+  position: absolute;
+  right: var(--safe-r);
+  bottom: calc(var(--safe-b) + 12.4em);
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.3em 1em 0.3em 1.4em;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--cyan);
+  clip-path: polygon(0.9em 0, 100% 0, 100% 100%, 0 100%);
+  animation: dl-tag 3.6s var(--out) both;
+}
+.dl-radio[data-off] {
+  background: var(--paper);
+}
+.dl-radio__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.14em;
+  height: 1em;
+}
+.dl-radio__bars i {
+  width: 0.2em;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: bottom;
+  animation: dl-eq 0.5s ease-in-out infinite alternate;
+}
+.dl-radio__bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.dl-radio__bars i:nth-child(3) {
+  animation-delay: -0.15s;
+}
+.dl-radio__bars i:nth-child(4) {
+  animation-delay: -0.4s;
+}
+.dl-radio[data-off] .dl-radio__bars {
+  display: none;
+}
+/* the player's own station: the song and who plays it, and it stays a little longer to be read */
+.dl-radio[data-song] {
+  max-width: min(21em, 46vw);
+  background: #ff6cb6;
+  animation-duration: 5.2s;
+}
+.dl-radio__song {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.dl-radio__song > * {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-radio__song b {
+  font-weight: 800;
+}
+.dl-radio__song small {
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------- hurt, cutscenes and fps */
+
+.dl-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 42%, rgb(255 40 24 / 0.5) 78%, rgb(255 30 20 / 0.85) 100%);
+  opacity: var(--hurt);
+}
+/* low on health: the edges keep throbbing (on the HUD itself, since the layer above fades with each hit) */
+.dl-hud[data-low]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(255 40 24 / 0.45) 100%);
+  animation: dl-throb 0.9s ease-in-out infinite;
+}
+.dl-cine {
+  position: absolute;
+  inset: 0;
+}
+.dl-cine__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11.5vh;
+  background: #000;
+  transition: transform 0.45s var(--out);
+}
+.dl-cine__bar--top {
+  top: 0;
+  transform: translateY(-101%);
+}
+.dl-cine__bar--bottom {
+  bottom: 0;
+  transform: translateY(101%);
+}
+.dl-cine[data-on] .dl-cine__bar {
+  transform: none;
+}
+.dl-cine__skip {
+  position: absolute;
+  right: var(--safe-r);
+  bottom: calc(5.75vh - 1em);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 600;
+  color: rgb(247 245 255 / 0.85);
+  animation: dl-rise 0.4s 0.6s var(--out) both;
+}
+.dl-cine__skip--touch {
+  min-width: 5em;
+  min-height: 2.6em;
+  padding: 0.3em 1.2em;
+  bottom: max(0.6em, calc(5.75vh - 1.3em));
+  justify-content: center;
+  color: var(--ink);
+  background: var(--paper);
+  clip-path: polygon(0.5em 0, 100% 0, calc(100% - 0.5em) 100%, 0 100%);
+  pointer-events: auto;
+}
+.dl-hud[data-cine] .dl-corner--bc {
+  bottom: calc(11.5vh + 1em);
+}
+.dl-fps {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 0.6em;
+  font: 700 0.75em/1.5 var(--display);
+  font-variation-settings: var(--narrow);
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+  background: var(--plate-soft);
+}
+
+/* ----------------------------------------------------------- touch layout */
+
+/* thumbs own the lower corners: the map and the bars go up, and the dials shrink into the middle of the bottom edge */
+.dl-hud[data-touch] {
+  --map: 7.6em;
+}
+.dl-hud[data-touch] .dl-mapframe {
+  top: var(--safe-t);
+  bottom: auto;
+}
+.dl-hud[data-touch] .dl-corner--tl {
+  left: calc(var(--safe-l) + var(--map) + 0.6em);
+  width: min(21em, calc(50vw - var(--map) - var(--safe-l) - 6.4em));
+}
+.dl-hud[data-touch] .dl-ticket__text {
+  font-size: 1em;
+}
+.dl-hud[data-touch] .dl-corner--tr {
+  right: calc(var(--safe-r) + 100px);
+}
+.dl-hud[data-touch] .dl-toast {
+  font-size: 0.88em;
+}
+.dl-hud[data-touch] .dl-corner--bl {
+  left: var(--safe-l);
+  top: calc(var(--safe-t) + var(--map) + 0.45em);
+  bottom: auto;
+}
+.dl-hud[data-touch] .dl-vitals {
+  gap: 0.22em;
+  /* the armour bar is often not there: the health bar keeps its place right under the map */
+  flex-direction: column-reverse;
+}
+.dl-hud[data-touch] .dl-bar__num {
+  display: none;
+}
+.dl-hud[data-touch] .dl-vitals .dl-bar__track {
+  width: calc(var(--map) - 2.2em);
+}
+.dl-hud[data-touch] .dl-vitals .dl-icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+.dl-hud[data-touch] .dl-corner--br {
+  right: auto;
+  left: 50%;
+  bottom: var(--safe-b);
+  transform: translateX(-50%);
+  align-items: center;
+}
+.dl-hud[data-touch] .dl-footkit {
+  align-items: center;
+  font-size: 0.85em;
+}
+.dl-hud[data-touch] .dl-weapon {
+  clip-path: polygon(0.9em 0, calc(100% - 0.9em) 0, 100% 100%, 0 100%);
+  padding-inline: 1.4em;
+}
+.dl-hud[data-touch] .dl-dials {
+  min-width: 13em;
+  padding: 0.3em 1.7em 0.5em;
+  gap: 0.28em;
+  font-size: 0.8em;
+  clip-path: polygon(1.2em 0, calc(100% - 1.2em) 0, 100% 100%, 0 100%);
+}
+.dl-hud[data-touch] .dl-dials__name {
+  display: none;
+}
+.dl-hud[data-touch] .dl-dials__main {
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+}
+.dl-hud[data-touch] .dl-dials__gear {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.3em;
+  padding: 0.1em 0.5em;
+}
+.dl-hud[data-touch] .dl-dials__gear b {
+  font-size: 1.3em;
+}
+.dl-hud[data-touch] .dl-dials__speed b {
+  font-size: 3em;
+}
+.dl-hud[data-touch] .dl-dials__tanks {
+  flex-direction: row;
+  gap: 0.8em;
+}
+.dl-hud[data-touch] .dl-dials__tanks .dl-bar {
+  flex: 1;
+}
+/* the pads own the right edge down there: the chain sits under the two menu buttons, smaller */
+.dl-hud[data-touch] .dl-flow {
+  /* the edge distance is in em: divided by this box's own smaller type, it lines up with the buttons above */
+  right: calc(var(--safe-r) / 0.72);
+  top: calc(var(--safe-t) / 0.72 + 50px);
+  width: 94px;
+  min-width: 0;
+  font-size: 0.72em;
+  transform: none;
+}
+.dl-hud[data-touch] .dl-flow__mult {
+  min-width: 1.7em;
+  padding: 0 0.22em 0 0.3em;
+}
+.dl-hud[data-touch] .dl-flow__body {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  padding: 0.35em 0.6em 0.3em 0.3em;
+}
+.dl-hud[data-touch] .dl-flow__word {
+  display: none;
+}
+.dl-hud[data-touch] .dl-flow__points {
+  grid-row: 1;
+}
+.dl-hud[data-touch] .dl-flow__last {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.1em;
+  text-overflow: ellipsis;
+}
+/* the station's name would sit on the speech down there: it goes under the timer */
+.dl-hud[data-touch] .dl-radio {
+  left: 50%;
+  right: auto;
+  top: calc(var(--safe-t) + 4.8em);
+  bottom: auto;
+  width: max-content;
+  translate: -50% 0;
+  clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%);
+  padding-inline: 1.4em;
+}
+.dl-hud[data-touch] .dl-boss {
+  /* the ticket ends 6.4em before the middle */
+  width: 11.6em;
+}
+.dl-hud[data-touch] .dl-progress {
+  grid-template-columns: auto minmax(3em, 6em) auto;
+}
+/* the strip of gestures takes the middle while it is open */
+.dl-hud[data-touch]:has(.dl-gest[data-on]) :is(.dl-toasts, .dl-banner) {
+  opacity: 0;
+}
+.dl-hud[data-touch] :is(.dl-dials__gear, .dl-dials__speed) small {
+  font-size: 1.05em;
+}
+.dl-hud[data-touch] .dl-corner--bc {
+  bottom: calc(var(--safe-b) + 7.4em);
+  width: min(38em, 50vw);
+  gap: 0.6em;
+}
+/* at the wheel the prompt stands beside the dials: above them it would cover the car and the road */
+@media (orientation: landscape) {
+  .dl-hud[data-touch][data-mode="vehicle"] .dl-prompt--touch {
+    position: absolute;
+    left: calc(50% + 6.7em);
+    bottom: -7.4em;
+    min-height: 44px;
+    font-size: 1em;
+    white-space: nowrap;
+  }
+}
+.dl-hud[data-touch] .dl-subtitle {
+  font-size: 1.1em;
+  padding: 0.4em 1em 0.45em;
+}
+.dl-hud[data-touch] .dl-timer__digits {
+  font-size: 1.9em;
+}
+
+@media (orientation: portrait) {
+  .dl-corner--tl {
+    width: min(25em, 62vw);
+  }
+  .dl-corner--bc {
+    width: min(46em, 92vw);
+    bottom: 24%;
+  }
+  .dl-hud[data-touch] .dl-corner--tl {
+    left: var(--safe-l);
+    top: calc(var(--safe-t) + var(--map) + 3.6em);
+    width: min(22em, 60vw);
+  }
+  .dl-hud[data-touch] .dl-corner--tr {
+    right: var(--safe-r);
+    top: calc(var(--safe-t) + 56px);
+  }
+  .dl-hud[data-touch] .dl-corner--tc {
+    left: calc(var(--safe-l) + var(--map) + 0.8em);
+    transform: none;
+    align-items: flex-start;
+  }
+  .dl-hud[data-touch] .dl-radio {
+    top: 38%;
+  }
+  .dl-hud[data-touch] .dl-radio[data-song] {
+    max-width: 80vw;
+  }
+  /* the right column holds the lights and the wallet here: the chain goes under them, beside the ticket */
+  .dl-hud[data-touch] .dl-flow {
+    top: calc(var(--safe-t) / 0.72 + 150px);
+  }
+  /* between the map and the edge there is room for the lights, not for their name: the banner says it */
+  .dl-hud[data-touch] .dl-heat__word {
+    display: none;
+  }
+  /* no room beside the ticket up there: the notes come in at the right edge, lower down */
+  .dl-hud[data-touch] .dl-toasts {
+    position: fixed;
+    right: var(--safe-r);
+    top: 44%;
+    transition: top 0.3s var(--out);
+  }
+  /* the big tape and its second line own the middle while they are up: the notes step down out of their way */
+  .dl-hud[data-touch]:has(.dl-banner--shipped, .dl-banner--failed) .dl-toasts {
+    top: 51%;
+  }
+  /* the boss bar needs the width: it lies across the screen, under the ticket */
+  .dl-hud[data-touch] .dl-boss {
+    position: fixed;
+    top: 35%;
+    left: 50%;
+    width: 78vw;
+    translate: -50% 0;
+  }
+  .dl-hud[data-touch]:has(.dl-boss) .dl-banner {
+    top: 41%;
+  }
+  .dl-hud[data-touch] .dl-corner--bc {
+    bottom: calc(var(--safe-b) + 21.5em);
+    width: 92vw;
+  }
+  .dl-hud[data-touch] .dl-corner--br {
+    bottom: calc(var(--safe-b) + 14.5em);
+  }
+}
+
+/* -------------------------------------------------------------- keyframes */
+
+@keyframes dl-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5em) skewX(-8deg);
+  }
+}
+@keyframes dl-ticket-out {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5em);
+  }
+}
+@keyframes dl-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes dl-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.4em);
+  }
+}
+@keyframes dl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.8em);
+  }
+}
+@keyframes dl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes dl-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.5em);
+  }
+}
+@keyframes dl-alarm {
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.25);
+  }
+}
+@keyframes dl-beacon {
+  0% {
+    background: var(--tomato);
+  }
+  50% {
+    background: #2b6bff;
+  }
+}
+@keyframes dl-search {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes dl-wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes dl-flow-in {
+  from {
+    opacity: 0;
+    transform: translateX(3em) rotate(-3deg);
+  }
+}
+@keyframes dl-flow-out {
+  to {
+    opacity: 0;
+    transform: translateX(2em) rotate(-3deg) scale(0.9);
+  }
+}
+@keyframes dl-flow-tick {
+  from {
+    color: var(--sun);
+    transform: scale(1.25);
+    transform-origin: right bottom;
+  }
+}
+@keyframes dl-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes dl-tape {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes dl-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.8) rotate(-7deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94) rotate(0.5deg);
+  }
+  75% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dl-confetti {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(1em) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--d)) rotate(540deg);
+  }
+}
+@keyframes dl-shudder {
+  0% {
+    opacity: 0;
+    transform: translateX(3em) skewX(-20deg);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-0.5em) skewX(8deg);
+  }
+  30% {
+    transform: translateX(0.35em) skewX(-5deg);
+  }
+  45% {
+    transform: translateX(-0.2em);
+  }
+  60% {
+    transform: translateX(0.12em) skewX(2deg);
+  }
+  75%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dl-unroll {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes dl-lightbar {
+  0% {
+    background: linear-gradient(90deg, #ff2b2b 0 50%, #10142a 50% 100%);
+  }
+  50% {
+    background: linear-gradient(90deg, #10142a 0 50%, #2b6bff 50% 100%);
+  }
+}
+@keyframes dl-flip {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes dl-nudge {
+  50% {
+    transform: translateY(0.08em);
+    box-shadow:
+      0 0.04em 0 #b9b4d6,
+      0 0.04em 0 0.08em var(--ink);
+  }
+}
+@keyframes dl-flash-tag {
+  0% {
+    transform: scale(1.6);
+    transform-origin: right top;
+    background: var(--paper);
+  }
+  30% {
+    transform: scale(1.6);
+    transform-origin: right top;
+  }
+  100% {
+    transform: none;
+    transform-origin: right top;
+  }
+}
+@keyframes dl-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes dl-tag {
+  0% {
+    opacity: 0;
+    transform: translateX(2em);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(2em);
+    visibility: hidden;
+  }
+}
+@keyframes dl-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@keyframes dl-throb {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* the station's name must still stay long enough to be read */
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui .dl-radio {
+    animation: dl-tag 3.6s step-end both !important;
+  }
+  .dl-ui .dl-radio[data-song] {
+    animation-duration: 5.2s !important;
+  }
+  /* nothing pulses: being seen is a steady, faint tint at the sides, and the search is the line alone */
+  .dl-ui .dl-chase[data-on]::before {
+    animation: none !important;
+    opacity: 0.55;
+  }
+  .dl-ui .dl-chase[data-on]::after,
+  .dl-ui .dl-heat[data-search] .dl-beacon span,
+  .dl-ui .dl-flow[data-low] .dl-flow__bar span {
+    animation: none !important;
+  }
+}

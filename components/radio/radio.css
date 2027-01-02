@@ -1,0 +1,762 @@
+/* The radio's player. It arrives with the player itself, the first time the bar's button is pressed; the button's own
+   few rules are in kit.css, with the bar's. Colours, typefaces and the level meter's movement come from there too.
+
+   The player is one more part on the frame: it hangs from the bar by two gates, in a frame of its own. */
+.rd {
+  --edge: 0.375rem;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: max(0.5rem, var(--pad) - var(--edge));
+  display: flex;
+  flex-direction: column;
+  width: min(27rem, 100vw - 1rem);
+  /* one height whatever the list holds, so that nothing moves when the stations arrive or the list changes */
+  height: min(50rem, 100svh - var(--bar) - 1.5rem);
+  border: var(--edge) solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--ink);
+  box-shadow: 0.5rem 0.5rem 0 rgb(21 18 59 / 0.3);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.rd::before,
+.rd::after {
+  content: "";
+  position: absolute;
+  top: calc(-0.5rem - var(--edge));
+  width: 0.625rem;
+  height: 0.5rem;
+  background: var(--ink);
+}
+.rd::before {
+  left: 1.5rem;
+}
+.rd::after {
+  right: 1.5rem;
+}
+.rd button,
+.rd select {
+  cursor: pointer;
+}
+.rd button:disabled,
+.rd [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.rd svg {
+  display: block;
+}
+
+/* ── What is on ── */
+.rd-deck {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border-radius: 0.375rem 0.375rem 0 0;
+  background: var(--cobalt);
+  color: #fff;
+}
+/* Behind it all, a level meter as wide as the player: low and still until sound comes out. */
+.rd-deck {
+  overflow: hidden;
+}
+.rd-deck > * {
+  position: relative;
+}
+.rd-deck > .rd-wave {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding-inline: 1.125rem;
+}
+.rd-wave b {
+  flex: 1;
+  height: calc(var(--h) * 88%);
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: rgb(21 18 59 / 0.2);
+  transform-origin: bottom;
+  scale: 1 0.3;
+  transition: scale 500ms;
+}
+.rd[data-status="playing"] .rd-wave b {
+  scale: 1 1;
+}
+.rd-state {
+  justify-self: start;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.875rem;
+  padding-inline: 0.625rem 0.75rem;
+  border-radius: 0.3125rem;
+  background: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.rd[data-status="playing"] .rd-state {
+  background: var(--sun);
+  color: var(--ink);
+}
+.rd-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.4375rem -0.5rem -0.4375rem 0;
+  border-radius: 0.375rem;
+}
+.rd-close svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.rd-close:hover {
+  background: var(--ink);
+}
+/* The name has room for two lines and stands on the lower one, so the keys below never move when the station changes. */
+.rd-name {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  height: 2.08em;
+  margin-top: 0.25rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(2.25rem, 1.7rem + 1.8vw, 3.25rem);
+  font-weight: 900;
+  font-stretch: 78%;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+.rd-name span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* (no room is added below: the top of a third line would show in it) */
+  overflow: hidden;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rd-about {
+  grid-column: 1 / -1;
+  min-height: 2.7em;
+  font-weight: 600;
+}
+.rd-where {
+  color: #e3e5ff;
+}
+.rd-where > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-where > span:first-child {
+  color: #fff;
+  font-weight: 700;
+}
+.rd-note:not(:empty) {
+  padding-left: 0.75rem;
+  border-left: 0.25rem solid var(--sun);
+}
+.rd-keys {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.375rem;
+}
+.rd-key,
+.rd-deck .rd-star {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.375rem;
+  background: var(--ink);
+  transition: rotate 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.rd-key:not(:disabled):hover,
+.rd-deck .rd-star:hover {
+  rotate: -8deg;
+}
+/* The play key is the sticker on the box. */
+.rd-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  transition: rotate 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.rd-play svg {
+  width: 2rem;
+  height: 2rem;
+}
+.rd-play:hover {
+  rotate: -12deg;
+}
+.rd-play:focus-visible {
+  outline-color: #fff;
+}
+.rd-star path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.rd-star[aria-pressed="true"] path {
+  fill: currentColor;
+}
+.rd-deck .rd-star[aria-pressed="true"] {
+  color: var(--sun);
+}
+.rd-vol {
+  flex: 1 1 6rem;
+  min-width: 0;
+  max-width: 10rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.rd-vol span {
+  display: block;
+}
+.rd-vol input {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.rd-vol input::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(to right, var(--sun) var(--at), var(--ink) var(--at));
+}
+.rd-vol input::-webkit-slider-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.375rem;
+  border-radius: 0.3125rem;
+  background: #fff;
+  -webkit-appearance: none;
+}
+.rd-vol input::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--ink);
+}
+.rd-vol input::-moz-range-progress {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--sun);
+}
+.rd-vol input::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: #fff;
+}
+/* The level meter: it moves only while sound comes out. */
+.rd-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 1.125rem;
+  height: 0.875rem;
+}
+.rd-meter b {
+  flex: 1;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  scale: 1 0.3;
+}
+.rd-meter b:nth-child(2) {
+  scale: 1 0.75;
+}
+.rd-meter b:nth-child(3) {
+  scale: 1 1;
+}
+.rd-meter b:nth-child(4) {
+  scale: 1 0.5;
+}
+.rd:not([data-status="playing"]) .rd-state b {
+  scale: 1 0.18;
+}
+
+/* ── The lists ── */
+.rd-guide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 0 0 0.375rem 0.375rem;
+  background: var(--white);
+}
+.rd-dials {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+}
+.rd-dials button {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.3125rem;
+  font-weight: 700;
+  text-align: left;
+}
+.rd-dials button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
+.rd-dials button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+.rd-dials small {
+  margin-left: 0.4em;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+.rd-sift {
+  flex: none;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.25rem 1.125rem 0.625rem;
+}
+.rd-land {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+}
+.rd-land select {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  padding-inline: 0.625rem 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.3125rem;
+  background: var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2315123b' stroke-width='2.2'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.75rem;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.rd-tongues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.rd-tongues button {
+  min-height: 2rem;
+  padding: 0.125rem 0.625rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.3125rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.rd-tongues [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.rd-list {
+  flex: 1 1 auto;
+  min-height: 7.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.625rem;
+  transition: opacity 160ms;
+}
+.rd-list[aria-busy="true"] {
+  opacity: 0.55;
+}
+.rd-list li {
+  display: flex;
+  align-items: center;
+  border-radius: 0.375rem;
+}
+.rd-list li[data-now] {
+  background: var(--sun);
+}
+.rd-st {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.375rem 0 0.375rem 0.5rem;
+  text-align: left;
+}
+.rd-no {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.3125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: rotate 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+/* The station that is on has its number painted, like a step that is done. */
+li[data-now] .rd-no {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  rotate: -8deg;
+}
+.rd-no .rd-meter {
+  width: 1rem;
+  height: 0.75rem;
+  color: var(--sun);
+}
+.rd-st-name {
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-st-name:last-child {
+  grid-row: 1 / 3;
+}
+.rd-st-about {
+  grid-column: 2;
+  overflow: hidden;
+  color: #45426b;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+li[data-now] .rd-st-about {
+  color: var(--ink);
+}
+.rd-st:hover .rd-st-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.rd-list .rd-star {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.rd-list .rd-star svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.rd-list .rd-star:hover path {
+  stroke-width: 3;
+}
+.rd-st:focus-visible,
+.rd-list .rd-star:focus-visible {
+  outline-offset: -3px;
+}
+.rd-empty {
+  padding: 0.75rem 0.5rem 1rem;
+  font-weight: 600;
+}
+.rd-again,
+.rd-small a {
+  padding: 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.rd-small {
+  flex: none;
+  padding: 0.625rem 1.125rem 0.875rem;
+  border-top: 2px solid rgb(21 18 59 / 0.14);
+  color: #45426b;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* ── A window that is wide but not tall, and a phone held sideways: what is on, beside the lists ── */
+@media (min-width: 40.001rem) and (max-height: 42rem) {
+  .rd {
+    flex-direction: row;
+    width: min(50rem, 100vw - 1rem);
+    height: calc(100svh - var(--bar) - 1rem);
+  }
+  .rd-deck {
+    flex: 0 0 44%;
+    align-content: start;
+    overflow-y: auto;
+    border-radius: 0.375rem 0 0 0.375rem;
+  }
+  .rd-guide {
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .rd-name {
+    font-size: 2.125rem;
+  }
+}
+@media (min-width: 40.001rem) and (max-height: 26rem) {
+  .rd {
+    top: calc(100% + 0.25rem);
+    height: calc(100svh - var(--bar) - 0.5rem);
+    box-shadow: none;
+  }
+  .rd::before,
+  .rd::after {
+    top: calc(-0.25rem - var(--edge));
+    height: 0.25rem;
+  }
+  .rd-deck {
+    gap: 0.375rem 0.75rem;
+    padding-block: 0.75rem;
+  }
+  .rd-name {
+    margin-top: 0;
+    font-size: 1.75rem;
+  }
+  .rd-keys {
+    margin-top: 0.125rem;
+  }
+  .rd-play {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  /* too little height for a list of its own: the lists, their filters and the small print scroll as one */
+  .rd-guide {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .rd-dials {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--white);
+  }
+  .rd-list {
+    min-height: 0;
+    overflow: visible;
+  }
+  .rd-tongues {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rd-tongues button {
+    flex: none;
+  }
+}
+
+/* ── A phone: a sheet from the bottom ── */
+@media (max-width: 40rem) {
+  .rd {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    height: min(100svh - var(--bar) - 0.75rem, 43rem);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: var(--edge) 0 0;
+    border-radius: 0.875rem 0.875rem 0 0;
+    box-shadow: 0 -0.5rem 0 rgb(21 18 59 / 0.3);
+  }
+  .rd::before,
+  .rd::after {
+    display: none;
+  }
+  .rd-deck {
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+  .rd-guide {
+    border-radius: 0;
+  }
+  .rd-name {
+    font-size: clamp(1.875rem, 9vw, 2.5rem);
+  }
+  /* the lists, their filters and the small print scroll as one, under the names of the lists */
+  .rd-guide {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .rd-dials {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--white);
+  }
+  .rd-list {
+    min-height: 0;
+    overflow: visible;
+  }
+  /* the languages keep to one line, which a finger pushes along */
+  .rd-sift {
+    padding-inline: 0;
+  }
+  .rd-land {
+    padding-inline: 1.125rem;
+  }
+  .rd-tongues {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.25rem 1.125rem;
+    scrollbar-width: none;
+  }
+  .rd-tongues button {
+    flex: none;
+  }
+}
+
+/* A small phone held sideways: the sheet is shorter than what is on, so all of it scrolls as one. */
+@media (max-width: 40rem) and (max-height: 30rem) {
+  .rd {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .rd-guide {
+    overflow: visible;
+  }
+  .rd-dials {
+    position: static;
+  }
+  .rd-deck {
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.625rem 0.75rem;
+  }
+  .rd-name {
+    height: 1.04em;
+    font-size: 1.75rem;
+  }
+  .rd-name span {
+    -webkit-line-clamp: 1;
+  }
+  .rd-play {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+/* ── While the site asks about cookies (a box fixed at the bottom of the window, over everything) ──
+   On a wide window the box goes to the right, where the player is not. Where there is no such place the lists and the
+   small print scroll as one, and far enough that the last of them comes out above the box. */
+@media (min-width: 40.001rem) {
+  html:has(.rd) [data-consent] {
+    left: auto !important;
+  }
+}
+@media (max-width: 56rem), (max-height: 42rem) {
+  html:has([data-consent]) .rd-guide {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 12rem;
+  }
+  html:has([data-consent]) .rd-list {
+    min-height: 0;
+    overflow: visible;
+  }
+  html:has([data-consent]) .rd-dials {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--white);
+  }
+}
+/* (a small phone: what is on leaves the lists too little room above the box, so all of the sheet scrolls) */
+@media (max-width: 40rem) and (max-height: 42rem) {
+  html:has([data-consent]) .rd {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html:has([data-consent]) .rd-guide {
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rd {
+    animation: rd-drop 260ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+  @keyframes rd-drop {
+    from {
+      opacity: 0;
+      translate: 0 -1rem;
+    }
+  }
+  .rd[data-status="playing"] .rd-wave b {
+    animation: rd-wave 0.9s ease-in-out infinite alternate;
+  }
+  .rd[data-status="playing"] .rd-wave b:nth-child(3n) {
+    animation-duration: 0.64s;
+    animation-delay: -0.4s;
+  }
+  .rd[data-status="playing"] .rd-wave b:nth-child(4n + 1) {
+    animation-duration: 0.76s;
+    animation-delay: -0.2s;
+  }
+  .rd[data-status="playing"] .rd-wave b:nth-child(5n + 2) {
+    animation-duration: 1.1s;
+    animation-delay: -0.7s;
+  }
+  @keyframes rd-wave {
+    from {
+      scale: 1 0.35;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  .rd[data-status="playing"] .rd-meter b {
+    animation: mk-level 0.62s ease-in-out infinite alternate;
+  }
+  .rd[data-status="playing"] .rd-meter b:nth-child(2) {
+    animation-duration: 0.44s;
+  }
+  .rd[data-status="playing"] .rd-meter b:nth-child(3) {
+    animation-duration: 0.53s;
+    animation-delay: -0.3s;
+  }
+  .rd[data-status="playing"] .rd-meter b:nth-child(4) {
+    animation-duration: 0.71s;
+    animation-delay: -0.15s;
+  }
+  @media (max-width: 40rem) {
+    .rd {
+      animation: rd-rise 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    }
+    @keyframes rd-rise {
+      from {
+        translate: 0 100%;
+      }
+    }
+  }
+}

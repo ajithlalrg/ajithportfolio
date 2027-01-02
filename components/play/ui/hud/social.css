@@ -1,0 +1,323 @@
+/*
+ * Speech bubbles, the gesture strip and the photo frame. A bubble is a courier's label like every other plate of the
+ * HUD: ink, cut at two corners, with the speaker's name on an amber tab. It is placed from script every frame
+ * (transform), so nothing here may animate transform on the bubble itself: the pop is played on its children.
+ */
+.dl-social {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------- bubbles */
+
+.dl-talk {
+  --tail: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  width: max-content;
+  max-width: min(21em, 64vw);
+  padding-bottom: 0.8em;
+  filter: drop-shadow(0 0.25em 0 rgb(7 10 24 / 0.55));
+  will-change: transform;
+}
+.dl-talk[data-on] {
+  display: block;
+}
+.dl-talk__tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 -0.32em 0.7em;
+  padding: 0.16em 0.7em 0.2em 0.55em;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0 0, calc(100% - 0.45em) 0, 100% 0.45em, 100% 100%, 0 100%);
+  transform-origin: 0 100%;
+  animation: dl-talk-tab 0.32s 0.04s var(--spring) both;
+}
+.dl-talk__name {
+  font: 800 0.86em/1.1 var(--display);
+  font-variation-settings: "wdth" 110;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dl-talk__job {
+  overflow: hidden;
+  font: 600 0.8em/1.1 var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.78;
+}
+.dl-talk__text {
+  margin: 0;
+  padding: 0.62em 1em 0.62em 0.85em;
+  font: 600 1.16em/1.28 var(--text);
+  overflow-wrap: anywhere;
+  color: var(--paper);
+  background: rgb(10 13 28 / 0.95);
+  box-shadow: inset 0.22em 0 0 var(--sun);
+  clip-path: polygon(0 0, calc(100% - 0.8em) 0, 100% 0.8em, 100% 100%, 0.8em 100%, 0 calc(100% - 0.8em));
+  transform-origin: 50% 100%;
+  animation: dl-talk-pop 0.26s var(--spring) both;
+}
+/* what is not typed yet is there, unseen: the bubble has its full size from the first letter */
+.dl-talk__rest {
+  visibility: hidden;
+}
+.dl-talk__tail {
+  position: absolute;
+  left: calc(50% + var(--tail) - 0.5em);
+  bottom: 0.02em;
+  width: 1em;
+  height: 0.82em;
+  background: rgb(10 13 28 / 0.95);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: dl-talk-pop 0.26s var(--spring) both;
+}
+.dl-talk__more {
+  position: absolute;
+  right: 0.45em;
+  bottom: 1.05em;
+  display: none;
+  width: 0.6em;
+  height: 0.7em;
+  background: var(--sun);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: dl-talk-more 0.7s ease-in-out infinite;
+}
+.dl-talk[data-more] .dl-talk__more {
+  display: block;
+}
+.dl-talk[data-more] .dl-talk__text {
+  padding-right: 1.5em;
+}
+
+/* a call in passing: a slip of paper, no name */
+.dl-talk[data-small] {
+  max-width: min(13em, 50vw);
+  padding-bottom: 0.6em;
+}
+.dl-talk[data-small] .dl-talk__tab,
+.dl-talk[data-small] .dl-talk__more {
+  display: none;
+}
+.dl-talk[data-small] .dl-talk__text {
+  padding: 0.34em 0.75em 0.36em;
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 0.5em) 0, 100% 0.5em, 100% 100%, 0.5em 100%, 0 calc(100% - 0.5em));
+}
+.dl-talk[data-small] .dl-talk__tail {
+  left: calc(50% + var(--tail) - 0.4em);
+  width: 0.8em;
+  height: 0.62em;
+  background: var(--paper);
+}
+.dl-hud[data-cine] .dl-talk {
+  display: none;
+}
+
+@keyframes dl-talk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) translateY(0.5em);
+  }
+}
+@keyframes dl-talk-tab {
+  from {
+    opacity: 0;
+    transform: translateX(-0.8em) rotate(-6deg);
+  }
+}
+@keyframes dl-talk-more {
+  50% {
+    transform: translateX(0.22em);
+  }
+}
+
+/* ------------------------------------------------------- gesture strip */
+
+.dl-gest {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+  transform: translateX(-50%);
+}
+.dl-gest[data-on] {
+  display: flex;
+  animation: dl-gest-in 0.22s var(--out) both;
+}
+.dl-gest__row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.dl-gest__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  width: 4.5em;
+  height: 4.5em;
+  padding: 0;
+  border: 0;
+  font: 700 0.86em/1 var(--display);
+  font-variation-settings: "wdth" 100;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--plate);
+  clip-path: polygon(0.7em 0, 100% 0, 100% calc(100% - 0.7em), calc(100% - 0.7em) 100%, 0 100%, 0 0.7em);
+  pointer-events: auto;
+  transition:
+    transform 0.14s var(--spring),
+    background-color 0.1s,
+    color 0.1s;
+}
+.dl-gest__tile svg {
+  width: 2em;
+  height: 2em;
+}
+.dl-gest__tile[data-lit] {
+  color: var(--ink);
+  background: var(--sun);
+  transform: translateY(-0.55em) scale(1.14);
+}
+.dl-gest__hint {
+  margin: 0;
+  padding: 0.25em 0.8em;
+  font: 600 0.92em/1.2 var(--text);
+  color: var(--paper);
+  background: var(--plate-soft);
+  clip-path: polygon(0.5em 0, 100% 0, 100% calc(100% - 0.5em), calc(100% - 0.5em) 100%, 0 100%, 0 0.5em);
+}
+/* touch: a small chip under the map opens the strip (the right edge belongs to the pads and the toasts) */
+.dl-gest__open {
+  position: absolute;
+  top: calc(var(--safe-t) + 11.2em);
+  left: var(--safe-l);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  pointer-events: auto;
+}
+/* upright the ticket lies under the map: the chip stands beside the map instead */
+@media (orientation: portrait) {
+  .dl-gest__open {
+    top: calc(var(--safe-t) + var(--map) - 44px);
+    left: calc(var(--safe-l) + var(--map) + 0.6em);
+  }
+}
+.dl-gest__open svg {
+  width: 22px;
+  height: 22px;
+}
+.dl-gest__open:active {
+  background: var(--paper);
+}
+.dl-social[data-touch] .dl-gest {
+  bottom: 44%;
+}
+.dl-social[data-touch] .dl-gest__tile {
+  width: 52px;
+  height: 52px;
+  font-size: 11px;
+}
+.dl-hud[data-cine] .dl-gest,
+.dl-hud[data-cine] .dl-gest__open {
+  display: none;
+}
+@keyframes dl-gest-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(1em) scale(0.9);
+  }
+}
+
+/* --------------------------------------------------------- photo frame */
+
+.dl-snap {
+  position: absolute;
+  inset: 9% 14%;
+  display: none;
+}
+.dl-snap[data-on] {
+  display: block;
+  animation: dl-snap 0.9s var(--out) both;
+}
+.dl-snap i {
+  position: absolute;
+  width: 3.2em;
+  height: 3.2em;
+  border: 0.32em solid var(--paper);
+}
+.dl-snap i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.dl-snap i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+.dl-snap i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-right: 0;
+  border-top: 0;
+}
+.dl-snap i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+@keyframes dl-snap {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+/* the frame is the only sign that the photo was taken: with reduced motion it is simply there for a moment */
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui .dl-snap[data-on] {
+    animation: dl-snap 0.9s step-end both !important;
+  }
+}

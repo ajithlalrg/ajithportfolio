@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, lastModified: updated.home },
     ...caseStudies.map((p) => ({ url: `${siteUrl}/work/${p.slug}`, lastModified: updated.work })),
+    { url: `${siteUrl}/play`, lastModified: updated.play },
     ...(resumeListed ? [{ url: `${siteUrl}/resume.pdf`, lastModified: updated.resume }] : []),
   ];
 }

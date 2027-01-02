@@ -7,6 +7,7 @@ import { skillGroups } from "@/lib/skills";
 import { email, longDate, mailto, monthYear, openTo, phone, profiles, updated } from "@/lib/site";
 import { yearsOfExperience } from "@/lib/yoe";
 import CopyEmail from "../CopyEmail";
+import RadioButton from "../radio/RadioButton";
 import { stills } from "./stills";
 
 const css = (vars: Record<`--${string}`, string | number>) => vars as React.CSSProperties;
@@ -34,7 +35,7 @@ export function Bar({ home = false }: { home?: boolean }) {
         <A href={home ? "#top" : "/"} className="mk-bar-name">
           Ajith Lal R
         </A>{" "}
-        <A href={to("projects")}>All projects</A> <A href={to("experience")}>Career</A>{" "}
+        <RadioButton /> <A href={to("projects")}>All projects</A> <A href={to("experience")}>Career</A>{" "}
         <A href={to("skills")} className="mk-wide">
           Skills
         </A>{" "}
@@ -44,6 +45,9 @@ export function Bar({ home = false }: { home?: boolean }) {
         <a href="/resume.pdf" download="Ajith_Lal_R_Resume.pdf" className="mk-wide">
           Résumé
         </a>{" "}
+        <Link href="/play" className="mk-wide">
+          Play
+        </Link>{" "}
         <A href={to("contact")}>Contact</A>
       </nav>
     </header>
@@ -395,6 +399,9 @@ export function Colophon({ date }: { date: string }) {
       </p>
       <p>
         Set in Anybody and Barlow. Every model is drawn in code.{" "}
+        <Link href="/play" className="mk-link">
+          Play: the open-world game
+        </Link>{" "}
         <a href="/sitemap.html" className="mk-link">
           All pages
         </a>

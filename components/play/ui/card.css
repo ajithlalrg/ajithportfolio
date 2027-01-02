@@ -1,0 +1,298 @@
+/* The fact card: a sheet of paper on a dark, turning burst. Paper because it must be the easiest thing in the game to read. */
+.dl-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  /* one cell the size of the screen, so that "100%" inside it means the screen */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  overflow: clip;
+  pointer-events: auto;
+  background: radial-gradient(circle at 50% 46%, rgb(43 59 255 / 0.6) 0, rgb(20 24 70 / 0.82) 38%, rgb(7 10 24 / 0.93) 75%);
+  animation: dl-fade 0.25s ease-out both;
+}
+.dl-reveal__rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  background: repeating-conic-gradient(from 0deg, rgb(255 184 0 / 0.2) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.5) 25%, transparent 52%);
+  mask: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.5) 25%, transparent 52%);
+  animation:
+    dl-rays-in 0.8s var(--out) both,
+    dl-rays 50s linear infinite;
+}
+.dl-reveal__burst {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+}
+.dl-reveal__burst i {
+  position: absolute;
+  width: 1em;
+  height: 0.55em;
+  background: var(--sun);
+  --a: calc(var(--i) * 12.86deg + 5deg);
+  --d: calc(16em + mod(var(--i), 5) * 5.5em);
+  opacity: 0;
+  animation: dl-confetti 1.7s 0.42s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+.dl-reveal__burst i:nth-child(5n + 1) {
+  background: var(--pink);
+}
+.dl-reveal__burst i:nth-child(5n + 2) {
+  background: var(--cyan);
+  width: 0.6em;
+  height: 0.6em;
+}
+.dl-reveal__burst i:nth-child(5n + 3) {
+  background: var(--paper);
+  width: 0.45em;
+  height: 1.1em;
+}
+.dl-reveal__burst i:nth-child(5n + 4) {
+  background: var(--tomato);
+}
+
+.dl-card {
+  --g: var(--cobalt);
+  --on-g: var(--paper);
+  position: relative;
+  z-index: 1;
+  width: min(37em, 100%);
+  font-size: 1.12em;
+  color: var(--ink);
+  filter: drop-shadow(0.55em 0.65em 0 rgb(7 10 24 / 0.75));
+  animation: dl-card-in 0.75s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+}
+.dl-card--project {
+  --g: var(--tomato);
+  --on-g: var(--ink);
+}
+.dl-card--skills {
+  --g: var(--green);
+  --on-g: var(--ink);
+}
+.dl-card--extra {
+  --g: var(--pink);
+  --on-g: var(--ink);
+}
+.dl-card__sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--safe-t) - var(--safe-b));
+  background: var(--paper);
+  clip-path: polygon(1.5em 0, 100% 0, 100% calc(100% - 1.5em), calc(100% - 1.5em) 100%, 0 100%, 0 1.5em);
+}
+.dl-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex: none;
+  padding: 0.6em 1.7em 0.6em 2.1em;
+  color: var(--on-g);
+  background: repeating-linear-gradient(-62deg, rgb(10 13 28 / 0.1) 0 0.18em, transparent 0.18em 0.8em), var(--g);
+  border-bottom: 0.16em dashed var(--paper);
+}
+.dl-card__kind {
+  font: 800 1.12em/1.1 var(--display);
+  font-variation-settings: "wdth" 125;
+}
+.dl-card__count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dl-card__count b {
+  font: 800 1.2em/1 var(--display);
+  font-variation-settings: var(--narrow);
+}
+.dl-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.5em 2.1em 1.1em;
+  overflow-y: auto;
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.dl-card__title {
+  max-width: 14em;
+  font: 900 2.25em/1.02 var(--display);
+  font-variation-settings: "wdth" 122;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  animation: dl-rise 0.45s 0.35s var(--out) both;
+}
+.dl-card__text {
+  max-width: 32em;
+  margin-top: 0.7em;
+  font-size: 1.32em;
+  font-weight: 500;
+  line-height: 1.42;
+  color: #1c2140;
+  text-wrap: pretty;
+  animation: dl-rise 0.45s 0.45s var(--out) both;
+}
+/* the rubber stamp lands last, over the corner */
+.dl-card__stamp {
+  position: absolute;
+  right: 1.1em;
+  top: 3em;
+  z-index: 2;
+  padding: 0.18em 0.6em 0.14em;
+  font: 900 1.25em/1 var(--display);
+  font-variation-settings: "wdth" 130;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tomato);
+  border: 0.16em solid currentColor;
+  border-radius: 0.25em;
+  outline: 0.08em solid currentColor;
+  outline-offset: 0.12em;
+  mix-blend-mode: multiply;
+  transform: rotate(-11deg);
+  animation: dl-card-stamp 0.4s 0.75s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  pointer-events: none;
+}
+.dl-card--project .dl-card__stamp {
+  color: var(--cobalt);
+}
+.dl-card__pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22em;
+  flex: none;
+  padding: 0 2.1em;
+}
+.dl-card__pips i {
+  width: 0.55em;
+  height: 0.75em;
+  background: rgb(10 13 28 / 0.14);
+  transform: skewX(-18deg);
+}
+.dl-card__pips i[data-on] {
+  background: var(--ink);
+}
+.dl-card__pips i[data-new] {
+  background: var(--g);
+  animation: dl-pip 0.9s 0.9s ease-in-out 3 both;
+}
+.dl-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.8em;
+  flex: none;
+  padding: 1.1em 2.3em 1.5em 2.1em;
+}
+.dl-card .dl-plate {
+  --edge: var(--ink);
+}
+.dl-plate--ink {
+  --fill: var(--ink);
+  --fg: var(--paper);
+  font-size: 0.95em;
+  padding-inline: 1.1em 1.2em;
+}
+.dl-card .dl-plate:focus {
+  --edge: var(--pink);
+}
+.dl-card .dl-plate--ink:focus {
+  --fill: var(--cobalt);
+  --fg: var(--paper);
+}
+.dl-card .dl-plate--go {
+  font-size: 1.25em;
+}
+
+@media (max-height: 520px) {
+  .dl-card__body {
+    padding: 0.9em 1.8em 0.7em;
+  }
+  .dl-card__title {
+    font-size: 1.8em;
+  }
+  .dl-card__text {
+    font-size: 1.2em;
+    margin-top: 0.45em;
+  }
+  .dl-card__actions {
+    padding: 0.7em 2.1em 1em 1.8em;
+  }
+  .dl-card__stamp {
+    top: 2.7em;
+  }
+}
+@media (max-width: 560px) {
+  .dl-card__body {
+    padding-inline: 1.5em;
+  }
+  .dl-card__head {
+    padding-inline: 1.9em 1.3em;
+  }
+  .dl-card__pips,
+  .dl-card__actions {
+    padding-inline: 1.5em 1.7em;
+  }
+  .dl-card__title {
+    font-size: 1.9em;
+  }
+  .dl-card__stamp {
+    display: none;
+  }
+}
+
+@keyframes dl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dl-rays {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes dl-rays-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes dl-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(70vh) rotate(9deg) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dl-card-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(3);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-11deg) scale(1);
+  }
+}
+@keyframes dl-pip {
+  50% {
+    transform: skewX(-18deg) scale(1.9);
+  }
+}

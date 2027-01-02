@@ -1,0 +1,681 @@
+/* The Radio app of the phone: a lit dial, live stations in bands, the city's stations as coloured keys, and the player's own songs. */
+.dl-tuner,
+.dl-station {
+  --tint: var(--cyan);
+}
+.dl-tuner[data-station="1"],
+.dl-station[data-station="1"] {
+  --tint: #b69bff;
+}
+.dl-tuner[data-station="2"],
+.dl-station[data-station="2"] {
+  --tint: #ff7a4d;
+}
+.dl-tuner[data-station="3"],
+.dl-station[data-station="3"] {
+  --tint: #2fe0a0;
+}
+.dl-tuner[data-station="mine"],
+.dl-station[data-station="mine"] {
+  --tint: #ff6cb6;
+}
+.dl-tuner[data-station="off"],
+.dl-station[data-station="off"] {
+  --tint: #b9bbd6;
+}
+/* a real station from the internet: the amber of a lit studio sign */
+.dl-tuner[data-station="live"] {
+  --tint: var(--sun);
+}
+
+/* --------------------------------------------------------------- the dial */
+
+.dl-tuner__face {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5em 1em;
+  padding: 0.75em 1em 0.7em 1.1em;
+  color: var(--ink);
+  background: var(--tint);
+  clip-path: polygon(0.9em 0, 100% 0, 100% calc(100% - 0.9em), calc(100% - 0.9em) 100%, 0 100%, 0 0.9em);
+  transition: background 0.25s;
+}
+.dl-tuner__name {
+  overflow: hidden;
+  text-align: left;
+  font: 900 1.5em/1.1 var(--display);
+  font-variation-settings: "wdth" 120;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-tuner__line {
+  overflow: hidden;
+  font-size: 0.95em;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-tuner__dial {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 1.15em;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 0.13em, transparent 0.13em 3.2em) 0 100% / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgb(10 13 28 / 0.55) 0 0.09em, transparent 0.09em 0.64em) 0 100% / 100% 55% no-repeat;
+}
+.dl-tuner__dial i {
+  position: absolute;
+  inset: -0.25em auto 0 0;
+  width: 100%;
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.45s var(--spring);
+}
+.dl-tuner__dial i::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -0.2em;
+  width: 0.4em;
+  background: var(--tomato);
+  box-shadow: 0 0 0 0.13em var(--ink);
+}
+.dl-tuner__hint {
+  padding: 0.45em 0 0;
+  font-size: 0.9em;
+  color: rgb(247 245 255 / 0.78);
+}
+
+.dl-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.16em;
+  height: 1.5em;
+}
+.dl-bars i {
+  width: 0.26em;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: dl-eq 0.5s ease-in-out infinite alternate;
+}
+.dl-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.dl-bars i:nth-child(3) {
+  animation-delay: -0.15s;
+}
+.dl-bars i:nth-child(4) {
+  animation-delay: -0.4s;
+}
+.dl-bars[data-still] i {
+  animation: none;
+  transform: scaleY(0.25);
+}
+
+/* ----------------------------------------------------------- the stations */
+
+.dl-stations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4em;
+  margin-top: 0.55em;
+}
+.dl-station {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15em;
+  min-height: 2.9em;
+  padding: 0.35em 0.8em 0.35em 0.9em;
+  font: 800 1em/1.1 var(--display);
+  font-variation-settings: "wdth" 104;
+  text-align: left;
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.09);
+  border-left: 0.36em solid var(--tint);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.dl-station small {
+  font: 600 0.82em/1.1 var(--text);
+}
+.dl-station[aria-checked="true"] {
+  color: var(--ink);
+  background: var(--tint);
+}
+.dl-station:focus,
+.dl-station:hover,
+.dl-deck__key:focus,
+.dl-deck__key:hover,
+.dl-song__play:focus,
+.dl-song__x:focus,
+.dl-mine__clear:focus {
+  box-shadow:
+    0 0 0 0.14em #0b0f24,
+    0 0 0 0.32em var(--pink);
+  z-index: 1;
+}
+/* on the pink station a pink ring would be lost */
+.dl-tuner[data-station="mine"] :is(.dl-station, .dl-deck__key, .dl-song__play, .dl-song__x, .dl-mine__clear):focus,
+.dl-station[data-station="mine"]:focus {
+  box-shadow:
+    0 0 0 0.14em #0b0f24,
+    0 0 0 0.32em var(--paper);
+}
+
+/* --------------------------------------------------------------- my music */
+
+.dl-mine {
+  margin-top: 0.6em;
+  padding-top: 0.65em;
+  border-top: 0.1em dashed var(--line);
+}
+.dl-mine__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.dl-mine__head h3 {
+  font: 900 1.25em/1.1 var(--display);
+  font-variation-settings: "wdth" 120;
+}
+.dl-mine__head p {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #ff8fc8;
+}
+.dl-mine__empty {
+  margin-top: 0.35em;
+  color: rgb(247 245 255 / 0.88);
+}
+.dl-deck {
+  display: grid;
+  gap: 0.55em;
+  margin-top: 0.6em;
+}
+.dl-deck__keys {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 1fr;
+  gap: 0.45em;
+}
+.dl-deck__key {
+  display: grid;
+  place-items: center;
+  min-height: 2.9em;
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.13);
+  transform: skewX(-10deg);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-deck__key .dl-icon {
+  width: 1.35em;
+  height: 1.35em;
+  transform: skewX(10deg);
+}
+.dl-deck__key--big {
+  color: var(--ink);
+  background: #ff6cb6;
+}
+.dl-deck__key[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--sun);
+}
+.dl-deck__key:active {
+  transform: skewX(-10deg) translateY(0.08em);
+}
+.dl-deck__time {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7em;
+  font: 700 0.9em/1 var(--display);
+  font-variation-settings: "wdth" 85;
+  font-variant-numeric: tabular-nums;
+}
+.dl-deck__line {
+  height: 0.4em;
+  background: rgb(247 245 255 / 0.18);
+}
+.dl-deck__line i {
+  display: block;
+  height: 100%;
+  background: #ff6cb6;
+  transform-origin: left;
+}
+.dl-mine__head .dl-plate {
+  flex: none;
+  min-height: 2.8em;
+  padding-inline: 1.1em 1.3em;
+  font-size: 1em;
+  touch-action: pan-y;
+}
+/* what the radio has to say: a station off air, songs added */
+.dl-tuner__note:not(:empty) {
+  margin-top: 0.45em;
+}
+.dl-tuner__note {
+  font-size: 0.92em;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--sun);
+}
+
+.dl-songs {
+  display: grid;
+  gap: 0.3em;
+  margin-top: 0.7em !important;
+}
+.dl-song {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.9em;
+  gap: 0.2em;
+  /* a list of hundreds only draws the rows that can be seen; the margin keeps the focus ring from being cut */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.1em;
+  margin: -0.35em;
+  padding: 0.35em;
+}
+.dl-song__play,
+.dl-song__x {
+  min-height: 3.1em;
+  background: rgb(247 245 255 / 0.07);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-song__play {
+  display: grid;
+  grid-template-columns: 1.9em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.3em 0.8em 0.3em 0.6em;
+  text-align: left;
+}
+.dl-song__n {
+  justify-self: center;
+  font: 700 0.95em/1 var(--display);
+  font-variation-settings: "wdth" 80;
+  font-variant-numeric: tabular-nums;
+  color: rgb(247 245 255 / 0.7);
+}
+.dl-song__name {
+  min-width: 0;
+}
+.dl-song__name > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-song__name b {
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.dl-song__name small {
+  font-size: 0.88em;
+  line-height: 1.2;
+  color: rgb(247 245 255 / 0.76);
+}
+.dl-song__time {
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(247 245 255 / 0.76);
+}
+.dl-song__x {
+  display: grid;
+  place-items: center;
+  color: rgb(247 245 255 / 0.76);
+}
+.dl-song__x .dl-icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+.dl-song__play:hover,
+.dl-song__x:hover {
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.17);
+}
+.dl-song[data-on] .dl-song__play {
+  color: var(--ink);
+  background: #ff6cb6;
+}
+.dl-song[data-on] :is(.dl-song__n, .dl-song__name small, .dl-song__time) {
+  color: var(--ink);
+}
+.dl-mine__safe {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin-top: 0.9em;
+  font-size: 0.94em;
+  text-wrap: balance;
+  color: rgb(247 245 255 / 0.88);
+}
+.dl-mine__safe .dl-icon {
+  margin-top: 0.1em;
+  color: #2fe0a0;
+}
+.dl-mine__clear {
+  min-height: 2.7em;
+  margin: 0.5em 0 0.3em;
+  padding: 0.3em 1em;
+  font-weight: 700;
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.1);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-mine__clear:hover {
+  background: rgb(247 245 255 / 0.18);
+}
+.dl-mine__clear[data-armed] {
+  color: var(--ink);
+  background: var(--tomato);
+}
+
+/* --------------------------------------------- songs dragged over the game */
+
+.dl-game[data-drop]::after {
+  content: "Drop songs here";
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 1em;
+  font: 900 clamp(1.5rem, 4.8vw, 3.6rem) / 1 var(--display);
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.015em;
+  text-align: center;
+  color: var(--ink);
+  background: repeating-linear-gradient(-62deg, rgb(10 13 28 / 0.1) 0 2px, transparent 2px 16px), rgb(255 108 182 / 0.88);
+  box-shadow:
+    inset 0 0 0 0.35rem var(--ink),
+    inset 0 0 0 0.8rem var(--sun);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ live radio */
+
+.dl-tuner__line {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.dl-tuner__live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.05em 0.45em 0.05em 0.4em;
+  font: 800 0.8em/1.35 var(--display);
+  font-style: normal;
+  font-variation-settings: var(--narrow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+}
+.dl-tuner__live::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--tomato);
+  box-shadow: 0 0 0.4em var(--tomato);
+}
+
+/* a band of the dial: its name, what it is, and its stations */
+.dl-band {
+  margin-top: 0.75em;
+  padding-top: 0.6em;
+  border-top: 0.1em dashed var(--line);
+}
+.dl-band__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+  min-height: 1.9em;
+}
+.dl-band__head h3 {
+  min-width: 0;
+  font: 900 1.15em/1.1 var(--display);
+  font-variation-settings: "wdth" 116;
+}
+.dl-band__head p {
+  font-size: 0.88em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sun);
+}
+.dl-band__pick {
+  flex: none;
+  align-self: center;
+  min-height: 2.5em;
+  padding: 0.2em 0.8em;
+  font-weight: 700;
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--sun);
+  clip-path: polygon(0.5em 0, 100% 0, 100% 100%, 0 100%);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-band__empty {
+  margin-top: 0.4em;
+  color: rgb(247 245 255 / 0.88);
+}
+div.dl-band__empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.5em;
+}
+
+.dl-lives {
+  display: grid;
+  gap: 0.3em;
+  margin-top: 0.45em !important;
+}
+.dl-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.9em;
+  gap: 0.2em;
+}
+.dl-live__play,
+.dl-live__star {
+  min-height: 3.1em;
+  background: rgb(247 245 255 / 0.07);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-live__play {
+  display: grid;
+  grid-template-columns: 1.9em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.3em 0.75em 0.3em 0.6em;
+  text-align: left;
+  border-left: 0.3em solid var(--sun);
+}
+.dl-live__n {
+  display: grid;
+  place-items: center;
+  color: var(--sun);
+}
+.dl-live__n .dl-icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+.dl-live__n .dl-bars {
+  height: 1.1em;
+}
+.dl-live__name {
+  min-width: 0;
+}
+.dl-live__name > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-live__name b {
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.dl-live__name small {
+  font-size: 0.86em;
+  line-height: 1.25;
+  color: rgb(247 245 255 / 0.76);
+}
+.dl-live__rate {
+  font: 700 0.86em/1 var(--display);
+  font-variation-settings: var(--narrow);
+  font-variant-numeric: tabular-nums;
+  color: rgb(247 245 255 / 0.62);
+}
+.dl-live__rate i {
+  font-style: normal;
+}
+.dl-live__star {
+  display: grid;
+  place-items: center;
+  color: rgb(247 245 255 / 0.4);
+}
+.dl-live__star .dl-icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+.dl-live__star[aria-pressed="true"] {
+  color: var(--sun);
+}
+.dl-live__play:hover,
+.dl-live__star:hover {
+  background: rgb(247 245 255 / 0.17);
+}
+.dl-live[data-on] .dl-live__play {
+  color: var(--ink);
+  background: var(--sun);
+  border-left-color: var(--ink);
+}
+.dl-live[data-on] :is(.dl-live__n, .dl-live__name small, .dl-live__rate) {
+  color: var(--ink);
+}
+
+/* languages to filter by, and countries to choose from */
+.dl-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin-top: 0.45em;
+}
+.dl-pill {
+  min-height: 2.6em;
+  padding: 0.2em 0.8em;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--paper);
+  background: rgb(247 245 255 / 0.1);
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dl-pill:hover {
+  background: rgb(247 245 255 / 0.2);
+}
+.dl-pill[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+}
+.dl-pills--pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.2em, 1fr));
+}
+.dl-pills--pick .dl-pill {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-live__play:focus,
+.dl-live__star:focus,
+.dl-pill:focus,
+.dl-band__pick:focus,
+.dl-tuner__print a:focus {
+  box-shadow:
+    0 0 0 0.14em #0b0f24,
+    0 0 0 0.32em var(--pink);
+  z-index: 1;
+  position: relative;
+}
+
+/* who is heard, and that nobody is listened to */
+.dl-tuner__print {
+  margin: 0.9em 0 0.4em;
+  font-size: 0.86em;
+  line-height: 1.35;
+  text-wrap: pretty;
+  color: rgb(247 245 255 / 0.74);
+}
+.dl-tuner__print a {
+  font-weight: 700;
+  color: var(--sun);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  pointer-events: auto;
+  outline: none;
+}
+
+/* a phone lying on its side: the dial, the city and the songs at the left, the live stations beside them */
+@container (min-width: 38em) {
+  .dl-phone .dl-tuner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    /* the last row is the only one that stretches, so that the long list beside does not pull the left side apart */
+    grid-template-rows: repeat(6, auto) 1fr;
+  }
+  .dl-phone .dl-tuner > * {
+    grid-column: 1;
+  }
+  .dl-phone .dl-tuner > .dl-bands {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .dl-phone .dl-tuner > .dl-mine {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0.6em;
+    padding-top: 0.65em;
+    border-top: 0.1em dashed var(--line);
+  }
+  .dl-phone .dl-bands > .dl-band:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* a live station's own name can be long: it is set narrower, so that most of them fit */
+.dl-tuner[data-station="live"] .dl-tuner__name {
+  font-size: 1.35em;
+  font-variation-settings: "wdth" 96;
+}
+.dl-ui[data-device="touch"] .dl-band__pick {
+  min-height: 40px;
+}

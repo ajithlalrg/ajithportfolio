@@ -1,0 +1,64 @@
+/* The tool plate: it takes the weapon plate's shape from hud.css and adds the tool's own colour and the four pips. */
+.dl-tool {
+  --tool: var(--cyan);
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.dl-tool .dl-icon {
+  color: var(--tool);
+  filter: drop-shadow(0 0 0.35em color-mix(in srgb, var(--tool) 70%, transparent));
+}
+.dl-tool[data-away] .dl-icon {
+  color: rgb(247 245 255 / 0.45);
+  filter: none;
+}
+.dl-tool__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32em;
+}
+.dl-tool__pips {
+  display: flex;
+  gap: 0.28em;
+}
+.dl-tool__pips i {
+  width: 0.95em;
+  height: 0.34em;
+  background: rgb(247 245 255 / 0.14);
+  clip-path: polygon(0.2em 0, 100% 0, calc(100% - 0.2em) 100%, 0 100%);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.dl-tool__pips i[data-owned] {
+  background: rgb(247 245 255 / 0.6);
+}
+.dl-tool__pips i[data-hand] {
+  background: var(--tool);
+  box-shadow: 0 0 0.5em var(--tool);
+  transform: scaleY(1.5);
+}
+.dl-tool .dl-weapon__heat span {
+  background: var(--tool);
+}
+.dl-tool[data-hot] .dl-weapon__heat span {
+  background: var(--tomato);
+}
+.dl-tool:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-tool__pips i {
+    transition: none;
+  }
+}
+/* by touch the plate is a button to be hit with a thumb */
+.dl-hud[data-touch] .dl-tool {
+  padding-block: 0.75em 0.9em;
+}

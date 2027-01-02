@@ -1,0 +1,42 @@
+/* The radio plate when a real station is on: its name, a LIVE mark, and the country it broadcasts from. */
+.dl-radio[data-live] {
+  background: var(--sun);
+}
+.dl-radio[data-live] .dl-radio__song small {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.dl-radio__live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.05em 0.45em 0.05em 0.4em;
+  font: 800 0.95em/1.25 var(--display);
+  font-style: normal;
+  font-variation-settings: var(--narrow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+}
+/* the lamp of a studio that is on air */
+.dl-radio__live::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--tomato);
+  box-shadow: 0 0 0.4em var(--tomato);
+}
+.dl-radio__live[data-tuning]::before {
+  background: var(--sun);
+  box-shadow: none;
+  animation: dl-blink 0.5s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui .dl-radio__live[data-tuning]::before {
+    animation: none !important;
+  }
+}
